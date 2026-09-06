@@ -1,0 +1,11 @@
+
+{
+    "select": {
+        "where": {
+            "args": "id==0"
+        }
+    },
+    "from": {
+        "args": "names"
+    }
+}

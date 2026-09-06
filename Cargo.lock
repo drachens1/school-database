@@ -116,8 +116,13 @@ dependencies = [
 name = "school-database"
 version = "0.1.0"
 dependencies = [
+ "school-database-common",
  "tokio",
 ]
+
+[[package]]
+name = "school-database-common"
+version = "0.1.0"
 
 [[package]]
 name = "scopeguard"

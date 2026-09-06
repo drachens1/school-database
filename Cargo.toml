@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 tokio = { version = "1", features = ["full"] }
+school-database-common = { path = "../school-database-common" }
 
 [profile.dev]
 opt-level = 0
