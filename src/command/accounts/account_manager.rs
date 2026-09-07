@@ -8,7 +8,7 @@ pub struct AccountManager {
 impl AccountManager {
     pub fn new() -> Self {
         Self {
-            accounts: todo!(),
+            accounts: HashMap::new(),
         }
     }
 
@@ -18,5 +18,9 @@ impl AccountManager {
 
     pub fn remove_account(&mut self, account_username: String) {
         self.accounts.remove(&account_username);
+    }
+
+    pub fn get_account(&mut self, account: String) -> Option<&Account> {
+        self.accounts.get(&account)
     }
 }
