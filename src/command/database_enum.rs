@@ -3,6 +3,12 @@
 pub enum DatabaseToken<'command> {
     Ping,
     Create,
+    Delete,
+    Disable,
+    Enable,
+    Auth,
+
+    Key,
     User,
     With,
 
@@ -18,6 +24,10 @@ impl<'command> DatabaseToken<'command> {
         Ok(match text {
             text if text.eq_ignore_ascii_case("ping") => Self::Ping,
             text if text.eq_ignore_ascii_case("create") => Self::Create,
+            text if text.eq_ignore_ascii_case("delete") => Self::Delete,
+            text if text.eq_ignore_ascii_case("disable") => Self::Disable,
+            text if text.eq_ignore_ascii_case("enable") => Self::Enable,
+            text if text.eq_ignore_ascii_case("auth") => Self::Auth,
 
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
@@ -44,6 +54,12 @@ impl<'command> DatabaseToken<'command> {
 pub enum BlankDatabaseToken {
     Ping,
     Create,
+    Delete,
+    Disable,
+    Enable,
+    Auth,
+
+    Key,
     User,
     With,
 
@@ -60,6 +76,13 @@ impl<'command> PartialEq<BlankDatabaseToken> for DatabaseToken<'command> {
             (self, other),
             (DatabaseToken::Ping, BlankDatabaseToken::Ping)
                 | (DatabaseToken::Create, BlankDatabaseToken::Create)
+                | (DatabaseToken::Delete, BlankDatabaseToken::Delete)
+                | (DatabaseToken::Disable, BlankDatabaseToken::Disable)
+                | (DatabaseToken::Enable, BlankDatabaseToken::Enable)
+                | (DatabaseToken::Auth, BlankDatabaseToken::Auth)
+                | (DatabaseToken::Key, BlankDatabaseToken::Key)
+                | (DatabaseToken::User, BlankDatabaseToken::User)
+                | (DatabaseToken::With, BlankDatabaseToken::With)
                 | (DatabaseToken::Int(_), BlankDatabaseToken::Int)
                 | (DatabaseToken::Float(_), BlankDatabaseToken::Float)
                 | (DatabaseToken::Char(_), BlankDatabaseToken::Char)

@@ -1,5 +1,4 @@
 pub mod command_decoder;
-pub mod decoded_commands;
 pub mod command;
 use std::error::Error;
 use std::sync::Arc;

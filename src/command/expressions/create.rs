@@ -9,3 +9,4 @@ pub struct UserExpr<'command> {
     pub name: &'command str,
     pub password: &'command str,
 }
+
