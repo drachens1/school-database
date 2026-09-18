@@ -1,5 +1,6 @@
 pub mod command_decoder;
 pub mod command;
+pub mod session;
 use std::error::Error;
 use std::sync::Arc;
 use std::time::Instant;

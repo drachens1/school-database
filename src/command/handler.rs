@@ -14,7 +14,7 @@ impl CommandHandler {
                         name: user.name.to_string(),
                         password: user.password.to_string(),
                         disabled: false,
-                        key: todo!(),
+                        key: "".to_string(),
                     });
                     rw.add_string(format!("Created user {}", user.name));
                 }
