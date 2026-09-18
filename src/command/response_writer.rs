@@ -1,3 +1,5 @@
+use school_database_common::command_response::CommandResponse;
+
 
 pub struct ResponseWriter {
     current_data: Vec<u8>,
@@ -33,6 +35,16 @@ impl ResponseWriter {
         if !self.current_data.is_empty() {
             self.current_data.extend_from_slice(b"\n");
         }
+    }
+
+    pub fn add_command_response(&mut self, command_response: CommandResponse) {
+        self.add_new_line_if_not_empty();
+        self.add_string(match command_response {
+            CommandResponse::Pong => "Pong".to_string(),
+            CommandResponse::Authorised => "Authorised".to_string(),
+            CommandResponse::UnAuthorised => "UnAuthorised".to_string(),
+            CommandResponse::Failed(_) => todo!(),
+        });
     }
 
     pub fn current_data(&self) -> &Vec<u8> {

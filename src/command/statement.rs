@@ -1,6 +1,9 @@
+use crate::command::expressions::use_::UseExpr;
 use crate::command::expressions::auth::{AuthExpr, KeyExpr, PasswordExpr};
+use crate::command::expressions::create::DatabaseExpr;
 use crate::command::expressions::delete::{DUserExpr, DeleteExpr};
 use crate::command::expressions::disable::DisableExpr;
+use crate::command::expressions::drop::DropExpr;
 use crate::command::expressions::enable::EnableExpr;
 use crate::command::{database_enum::DatabaseToken, database_token_reader::DatabaseTokenReader, expressions::create::{CreateExpr, UserExpr}};
 
@@ -13,6 +16,8 @@ pub enum Statement<'command> {
     Disable(DisableExpr<'command>),
     Auth(AuthExpr<'command>),
     Enable(EnableExpr<'command>),
+    Drop(DropExpr<'command>),
+    Use(UseExpr<'command>),
 }
 
 impl<'command> Statement<'command> {
@@ -31,6 +36,16 @@ impl<'command> Statement<'command> {
                     Some(UserExpr {
                         name,
                         password,
+                    })
+                } else {
+                    None
+                },
+                database_expr: if let [
+                    DatabaseToken::Database,
+                    DatabaseToken::Str(name)
+                ] = token_reader.remaining_num(2) {
+                    Some(DatabaseExpr {
+                        name
                     })
                 } else {
                     None
@@ -93,6 +108,27 @@ impl<'command> Statement<'command> {
                     Some(KeyExpr {
                         key
                     })
+                } else {
+                    None
+                }
+            })),
+            DatabaseToken::Drop => Some(Self::Drop(DropExpr {
+                database_expr: if let [
+                    DatabaseToken::Database,
+                    DatabaseToken::Str(name)
+                ] = token_reader.remaining_num(2) {
+                    Some(DatabaseExpr {
+                        name
+                    })
+                } else {
+                    None
+                }
+            })),
+            DatabaseToken::Use => Some(Self::Use(UseExpr {
+                name: if let [
+                    DatabaseToken::Str(name)
+                ] = token_reader.remaining_num(1) {
+                    Some(name)
                 } else {
                     None
                 }

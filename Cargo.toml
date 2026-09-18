@@ -6,7 +6,8 @@ edition = "2024"
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 school-database-common = { path = "../school-database-common" }
-tokio_rustls = { version="0.15.0" }
+tokio-rustls = "0.26"
+rustls-pemfile = "2.1"
 
 [profile.dev]
 opt-level = 0

@@ -1,67 +1,83 @@
 pub mod command_decoder;
 pub mod command;
 pub mod session;
+pub mod database;
 use std::error::Error;
+use std::fs::File;
+use std::io::BufReader;
 use std::sync::Arc;
 use std::time::Instant;
+use rustls_pemfile::{certs, private_key};
 use tokio::net::{TcpListener};
 use tokio::io::{AsyncWriteExt};
 use tokio::sync::RwLock;
+use tokio_rustls::TlsAcceptor;
+use tokio_rustls::rustls::ServerConfig;
+use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
 
 use crate::command::accounts::account_manager::AccountManager;
 use crate::command::handler::CommandHandler;
+use crate::command::ip_manager::IpManager;
 use crate::command::response_writer::ResponseWriter;
 use crate::command::statement::Statement;
 use crate::command_decoder::CommandDecoder;
+use crate::database::database_manager::DatabaseManager;
+use crate::session::session::Session;
+use crate::session::session_manager::SessionManager;
+
+fn load_certificates() -> Vec<CertificateDer<'static>> {
+    let cert = File::open("cert.pem").unwrap();
+    let mut reader = BufReader::new(cert);
+    certs(&mut reader).map(|c| c.unwrap()).collect()
+}
+
+fn load_key() -> PrivateKeyDer<'static> {
+    let cert = File::open("key.pem").unwrap();
+    let mut reader = BufReader::new(cert);
+    private_key(&mut reader).unwrap().unwrap()
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    let certificates = load_certificates();
+    let key = load_key();
+
+    let config = Arc::new(ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(certificates, key)
+            .unwrap());
+
+    let acceptor = TlsAcceptor::from(config.clone());
+
     let binding = "127.0.0.1:8080";
     let listener = TcpListener::bind(binding).await?;
 
     let account_manager = Arc::new(RwLock::new(AccountManager::new()));
+    let database_manager = Arc::new(RwLock::new(DatabaseManager::default()));
+    let session_manager = Arc::new(RwLock::new(SessionManager::new()));
+    let ip_manager = Arc::new(RwLock::new(IpManager::default()));
 
     println!("Started on binding:{}", binding);
     loop {
+        let acceptor = acceptor.clone();
+
         match listener.accept().await {
-            Ok((mut socket, addr)) => {
-                println!("Received a connection");
-                let local_account_manager = account_manager.clone();
-                tokio::spawn(async move {
-                    let mut input_data = [0; 2048];
-
-                    loop {
-                        socket.readable().await.expect("failed");
-
-                        match socket.try_read(&mut input_data) {
-                            Ok(0) => {
-                                println!("Disconnected");
-                                break;
-                            },
-                            Ok(n) => {
-                                let txt = String::from_utf8(input_data[0..n].to_vec()).unwrap();
-                                let command_tokens: Vec<Vec<command::database_enum::DatabaseToken<'_>>> =
-                                 CommandDecoder::tokenise_string(&txt).unwrap();
-                                let mut rw = ResponseWriter::new();
-                                let mut account_manager = local_account_manager.write().await;
-                                let _: Vec<_> = command_tokens.iter().map(|token| {
-                                    CommandDecoder::turn_the_tokens_into_a_command(token)
-                                    .map_err(|e| format!("Failed to turn the tokens into a command {}", e))
-                                }).collect::<Result<Vec<Statement>, String>>().unwrap()
-                                .iter().map(|statement| {
-                                    CommandHandler::handle_command(statement, &mut account_manager, &mut rw)
-                                }).collect();
-
-                                socket.write_all(rw.current_data()).await.unwrap();
-                            }
-                            Err(e) => {
-                                eprintln!("Failed to read {e}");
-                                return;
-                            }
-                        }
-                    }
-                    
-                });
+            Ok((socket, addr)) => {
+                let local_ip_manager = ip_manager.read().await;
+                if local_ip_manager.is_blocked_addr(&addr) {
+                    continue;
+                }
+                drop(local_ip_manager);
+                match acceptor.accept(socket).await {
+                    Ok(tls_socket) => {
+                        println!("Connected through tls!");
+                        
+                        let mut session = Session::default();
+                        session.handle_client(tls_socket, account_manager.clone(), database_manager.clone());
+                        session_manager.write().await.add_session(session);
+                    },
+                    Err(err) => eprintln!("Failed to do handshake for {} from {}", addr, err),
+                }
             },
             Err(_) => todo!(),
         }

@@ -3,22 +3,24 @@
 pub struct Account {
     pub name: String,
     pub password: String,
+    pub user_permissions: u8,
     pub disabled: bool,
     pub key: String,
 }
 
 impl Account {
-    pub fn new(name: String, password: String, disabled: bool) -> Self {
+    pub fn new(name: String, password: String, user_permissions: u8) -> Self {
         Self {
             name,
             password,
-            disabled,
+            user_permissions,
+            disabled: false,
             key: "emmt".to_string()
         }
     }
 
     pub fn is_password_correct(&self, password: &str) -> bool {
-        false
+        self.password == password
     }
 }
 

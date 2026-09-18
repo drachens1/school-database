@@ -1,5 +1,5 @@
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum DatabaseToken<'command> {
     Ping,
     Create,
@@ -7,9 +7,12 @@ pub enum DatabaseToken<'command> {
     Disable,
     Enable,
     Auth,
+    Drop,
+    Use,
 
     Key,
     User,
+    Database,
     With,
 
     Int(i32),
@@ -17,6 +20,8 @@ pub enum DatabaseToken<'command> {
     Char(char),
     Str(&'command str),
     Bytes(&'command [u8]),
+
+    Blank,
 }
 
 impl<'command> DatabaseToken<'command> {
@@ -28,6 +33,12 @@ impl<'command> DatabaseToken<'command> {
             text if text.eq_ignore_ascii_case("disable") => Self::Disable,
             text if text.eq_ignore_ascii_case("enable") => Self::Enable,
             text if text.eq_ignore_ascii_case("auth") => Self::Auth,
+            text if text.eq_ignore_ascii_case("drop") => Self::Drop,
+            text if text.eq_ignore_ascii_case("use") => Self::Use,
+            text if text.eq_ignore_ascii_case("user") => Self::User,
+            text if text.eq_ignore_ascii_case("key") => Self::Key,
+            text if text.eq_ignore_ascii_case("database") => Self::Database,
+            text if text.eq_ignore_ascii_case("with") => Self::With,
 
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
@@ -58,9 +69,12 @@ pub enum BlankDatabaseToken {
     Disable,
     Enable,
     Auth,
+    Drop,
+    Use,
 
     Key,
     User,
+    Database,
     With,
 
     Int,
@@ -80,9 +94,12 @@ impl<'command> PartialEq<BlankDatabaseToken> for DatabaseToken<'command> {
                 | (DatabaseToken::Disable, BlankDatabaseToken::Disable)
                 | (DatabaseToken::Enable, BlankDatabaseToken::Enable)
                 | (DatabaseToken::Auth, BlankDatabaseToken::Auth)
+                | (DatabaseToken::Drop, BlankDatabaseToken::Drop)
+                | (DatabaseToken::Use, BlankDatabaseToken::Use)
                 | (DatabaseToken::Key, BlankDatabaseToken::Key)
                 | (DatabaseToken::User, BlankDatabaseToken::User)
                 | (DatabaseToken::With, BlankDatabaseToken::With)
+                | (DatabaseToken::Database, BlankDatabaseToken::Database)
                 | (DatabaseToken::Int(_), BlankDatabaseToken::Int)
                 | (DatabaseToken::Float(_), BlankDatabaseToken::Float)
                 | (DatabaseToken::Char(_), BlankDatabaseToken::Char)
