@@ -2,6 +2,7 @@ pub mod command_decoder;
 pub mod command;
 pub mod session;
 pub mod database;
+pub mod data_types;
 use std::error::Error;
 use std::fs::File;
 use std::io::BufReader;
