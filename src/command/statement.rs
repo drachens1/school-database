@@ -1,3 +1,4 @@
+use crate::command::expressions::table::{ColumnTypeExpr, TableExpr};
 use crate::command::expressions::use_::UseExpr;
 use crate::command::expressions::auth::{AuthExpr, KeyExpr, PasswordExpr};
 use crate::command::expressions::create::DatabaseExpr;
@@ -49,7 +50,48 @@ impl<'command> Statement<'command> {
                     })
                 } else {
                     None
-                }
+                },
+                table_expr: if let [
+                    DatabaseToken::Table,
+                    DatabaseToken::Identifier(name)
+                ] = token_reader.remaining_num(2) {
+                    Some(TableExpr {
+                        name,
+                        columns: {
+                            let mut columns = vec![];
+                            token_reader.advance(2);
+                            while let [
+                                DatabaseToken::Identifier(name),
+                                DatabaseToken::DataType(data_type),
+                            ] = token_reader.remaining_num_advance(2) {
+                                let primary_key: bool = matches!(token_reader.remaining_num(2), [
+                                    DatabaseToken::Primary,
+                                    DatabaseToken::Key,
+                                ]);
+                                if primary_key {
+                                    token_reader.advance(2);
+                                }
+                                let not_null: bool = matches!(token_reader.remaining_num(2), [
+                                    DatabaseToken::Not,
+                                    DatabaseToken::Null,
+                                ]);
+
+                                if not_null {
+                                    token_reader.advance(2);
+                                }
+                                columns.push(ColumnTypeExpr {
+                                    name,
+                                    data_type: *data_type,
+                                    primary_key,
+                                    not_null,
+                                })
+                            };
+                            columns
+                        }
+                    })
+                } else {
+                    None
+                },
             })),
             DatabaseToken::Delete => Some(Self::Delete(DeleteExpr { 
                 user_expr: if let [

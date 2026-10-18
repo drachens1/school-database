@@ -3,6 +3,9 @@ pub mod command;
 pub mod session;
 pub mod database;
 pub mod data_types;
+pub mod tables;
+pub mod query;
+
 use std::error::Error;
 use std::fs::File;
 use std::io::BufReader;

@@ -1,16 +1,14 @@
 use crate::data_types::data_type::DataType;
 
-
-pub struct JsonDataType<'command> {
-    json_text: &'command str
-}
-
-impl<'command> DataType<'command> for JsonDataType<'command> {
-    fn parse_from(text: &'command str) -> Result<Self, String> {
-        Ok(JsonDataType { json_text: text })
+pub struct JsonDataType;
+impl DataType for JsonDataType {
+    fn parse_from(text: &str) -> Result<Vec<u8>, String> {
+        Ok(text.as_bytes().to_vec())    
     }
 
-    fn add_to(&self, s: &mut String) {
-        s.push_str(self.json_text);
+    fn add_to(raw_bytes: &[u8], s: &mut String) {
+        if let Ok(json_str) = std::str::from_utf8(raw_bytes) {
+            s.push_str(json_str);
+        }
     }
 }

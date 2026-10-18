@@ -1,3 +1,5 @@
+use crate::data_types::data_type_enum::DataTypeEnum;
+
 
 #[derive(Debug, Clone, Copy)]
 pub enum DatabaseToken<'command> {
@@ -13,8 +15,15 @@ pub enum DatabaseToken<'command> {
     Key,
     User,
     Database,
+    Table,
     With,
+    Not,
+    Null,
+    Primary,
 
+    DataType(DataTypeEnum),
+
+    Identifier(&'command str),
     Int(i32),
     Float(f32),
     Char(char),
@@ -39,6 +48,10 @@ impl<'command> DatabaseToken<'command> {
             text if text.eq_ignore_ascii_case("key") => Self::Key,
             text if text.eq_ignore_ascii_case("database") => Self::Database,
             text if text.eq_ignore_ascii_case("with") => Self::With,
+            text if text.eq_ignore_ascii_case("table") => Self::Table,
+            text if text.eq_ignore_ascii_case("Not") => Self::Not,
+            text if text.eq_ignore_ascii_case("Null") => Self::Null,
+            text if text.eq_ignore_ascii_case("Primary") => Self::Primary,
 
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
@@ -54,7 +67,7 @@ impl<'command> DatabaseToken<'command> {
                 } else if let Ok(f) = text.parse::<f32>() {
                     DatabaseToken::Float(f)
                 } else {
-                    return Err(format!("Unknown token {}", text));
+                    DatabaseToken::Identifier(text)
                 }
             }
         })

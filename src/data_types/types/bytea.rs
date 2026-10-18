@@ -1,10 +1,8 @@
 use crate::data_types::data_type::DataType;
 
-pub struct Bytea {
-    bytes: Vec<u8>
-}
-impl<'command> DataType<'command> for Bytea {
-    fn parse_from(text: &'command str) -> Result<Self, String> {
+pub struct Bytea;
+impl DataType for Bytea {
+    fn parse_from(text: &str) -> Result<Vec<u8>, String> {
         let hex_strs = text.strip_prefix("\\x").unwrap_or(text);
         
         let hex_bytes = hex_strs.as_bytes();
@@ -17,12 +15,12 @@ impl<'command> DataType<'command> for Bytea {
             }
         }
 
-        Ok(Bytea { bytes })
+        Ok(bytes)
     }
 
-    fn add_to(&self, s: &mut String) {
+    fn add_to(raw_bytes: &[u8], s: &mut String) {
         s.push_str("\\x");
-        for byte in self.bytes.clone() {
+        for &byte in raw_bytes {
             let [left, right] = bytes_to_hex_quad(byte);
             s.push(left);
             s.push(right);
