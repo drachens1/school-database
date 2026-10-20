@@ -2,12 +2,10 @@ use crate::data_types::data_type::DataType;
 
 pub struct Bytea;
 impl DataType for Bytea {
-    fn parse_from(text: &str) -> Result<Vec<u8>, String> {
+    fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
         let hex_strs = text.strip_prefix("\\x").unwrap_or(text);
         
         let hex_bytes = hex_strs.as_bytes();
-
-        let mut bytes = Vec::with_capacity(hex_bytes.len() / 2);
 
         for chunk in hex_bytes.chunks(2) {
             if chunk.len() == 2 && let Some(hex_quad_byte) = parse_hex_quad_bytes(chunk) {
@@ -15,10 +13,10 @@ impl DataType for Bytea {
             }
         }
 
-        Ok(bytes)
+        Ok(())
     }
 
-    fn add_to(raw_bytes: &[u8], s: &mut String) {
+    fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
         s.push_str("\\x");
         for &byte in raw_bytes {
             let [left, right] = bytes_to_hex_quad(byte);
