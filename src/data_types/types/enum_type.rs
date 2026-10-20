@@ -1,13 +1,17 @@
 use crate::data_types::data_type::DataType;
 
+#[derive(Clone)]
 pub struct EnumDataType {
-    enum_representation: EnumRepresentation,
+    pub options: Vec<String>,
 }
 impl DataType for EnumDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
-        let index: usize = 0;
-
-        if self.enum_representation.options.len() <= 255 {
+        let index = self.options
+            .iter()
+            .position(|opt| opt == text)
+            .ok_or_else(|| format!("Invalid enum option: '{}'", text))?;
+        
+        if self.options.len() <= 255 {
             bytes.push(index as u8);
         } else {
             bytes.extend_from_slice(&(index as u16).to_le_bytes());
@@ -16,15 +20,16 @@ impl DataType for EnumDataType {
     }
 
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
-        if self.enum_representation.options.len() <= 255 {
-            s.push_str(self.enum_representation.options.get(raw_bytes[0] as usize).unwrap());
+        if self.options.len() <= 255 {
+            s.push_str(self.options.get(raw_bytes[0] as usize).unwrap());
         } else {
-            s.push_str(self.enum_representation.options.get(u16::from_le_bytes(raw_bytes.try_into().unwrap()) as usize).unwrap());
+            s.push_str(self.options.get(u16::from_le_bytes(raw_bytes.try_into().unwrap()) as usize).unwrap());
         }
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct EnumRepresentation {
-    options: Vec<String>
+    pub options: Vec<String>,
 }
 

@@ -9,7 +9,7 @@ pub struct TableExpr<'command> {
 #[derive(Debug)]
 pub struct ColumnTypeExpr<'command> {
     pub name: &'command str,
-    pub data_type: DataTypeEnum,
+    pub data_type: DataTypeEnum<'command>,
     pub primary_key: bool,
     pub not_null: bool,
 }

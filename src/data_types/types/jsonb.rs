@@ -1,0 +1,15 @@
+use crate::data_types::data_type::DataType;
+use crate::data_types::types::int::IntDataType;
+
+#[derive(Clone)]
+pub struct JsonbDataType;
+impl DataType for JsonbDataType {
+    fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
+
+        Ok(())
+    }
+
+    fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+
+    }
+}

@@ -1,4 +1,4 @@
-use crate::command::database_enum::{BlankDatabaseToken, DatabaseToken};
+use crate::command::database_enum::{DatabaseToken};
 
 pub struct DatabaseTokenReader<'command> {
     cmd_tokens: &'command Vec<DatabaseToken<'command>>,
@@ -42,12 +42,5 @@ impl<'command> DatabaseTokenReader<'command> {
 
     pub fn advance(&mut self, count: usize) {
         self.index = (self.index + count).min(self.cmd_tokens.len());
-    }
-
-    pub fn is_next(&self, db_token: BlankDatabaseToken) -> bool {
-        if let Some(cmd_token) = self.cmd_tokens.get(self.index) {
-            return &db_token == cmd_token
-        }
-        false
     }
 }

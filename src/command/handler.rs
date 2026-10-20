@@ -1,10 +1,11 @@
+use rustc_hash::FxHashMap;
 use school_database_common::command_response::CommandResponse;
 
-use crate::{command::{accounts::{account::Account, account_manager::AccountManager}, response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}};
+use crate::{command::{accounts::{account::Account, account_manager::AccountManager}, response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, tables::row::{Column, Table}};
 
 pub struct CommandHandler;
 impl CommandHandler {
-    pub fn handle_command<'command>(statement: &'command Statement<'command>, account_manager: &mut AccountManager,  database_manager: &mut DatabaseManager, rw: &mut ResponseWriter) {
+    pub fn handle_command<'command>(statement: &'command Statement<'command>, account_manager: &mut AccountManager,  database_manager: &mut DatabaseManager, rw: &mut ResponseWriter, current_database: &mut Option<String>) {
         match statement {
             Statement::Ping => {
                 rw.add_str("pong")
@@ -18,9 +19,24 @@ impl CommandHandler {
                 if let Some(database) = &create.database_expr {
                     database_manager.add_database(Database {
                         name: database.name.to_string(),
+                        table_names: FxHashMap::default(),
                     });
                     rw.add_command_response(CommandResponse::Authorised);
                 }
+                if let Some(table) = &create.table_expr
+                    && let Some(current_database_name) = current_database {
+                        if let Some(database) = database_manager.get_database_mut(current_database_name) {
+                            database.table_names.insert(table.name.to_string(), Table {
+                                column: table.columns.iter().map(|column| Column {
+                                    name: column.name.to_string(),
+                                    data_type: column.data_type,
+                                }).collect(),
+                                row_size: todo!(),
+                                fixed_data: todo!(),
+                                tiers: todo!(),
+                            });
+                        }
+                    }
             },
             Statement::Delete(delete) => {
                 if let Some(user) = &delete.user_expr {
@@ -50,6 +66,7 @@ impl CommandHandler {
                 } else {
                     false
                 };
+
                 if authenticated {
                     rw.add_command_response(CommandResponse::Authorised);
                 } else {
@@ -64,7 +81,11 @@ impl CommandHandler {
                 }
             },
             Statement::Use(use_) => {
-                
+                if let Some(use_name) = use_.name {
+                    if let Some(database) = database_manager.get_database(use_name) {
+                        *current_database = Some(database.name.clone())
+                    }
+                }
             }
         }
     }

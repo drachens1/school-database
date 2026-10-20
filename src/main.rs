@@ -4,7 +4,7 @@ pub mod session;
 pub mod database;
 pub mod data_types;
 pub mod tables;
-pub mod query;
+pub mod logging;
 
 use std::error::Error;
 use std::fs::File;
@@ -27,7 +27,7 @@ use crate::command::statement::Statement;
 use crate::command_decoder::CommandDecoder;
 use crate::database::database_manager::DatabaseManager;
 use crate::session::session::Session;
-use crate::session::session_manager::SessionManager;
+use crate::session::session_manager::{SessionManager, SessionThread};
 
 fn load_certificates() -> Vec<CertificateDer<'static>> {
     let cert = File::open("cert.pem").unwrap();
@@ -76,9 +76,17 @@ async fn main() -> Result<(), Box<dyn Error>> {
                     Ok(tls_socket) => {
                         println!("Connected through tls!");
                         
-                        let mut session = Session::default();
-                        session.handle_client(tls_socket, account_manager.clone(), database_manager.clone());
-                        session_manager.write().await.add_session(session);
+                        let local_account_manager = account_manager.clone();
+                        let local_database_manager = database_manager.clone();
+                        let local_session_manager = session_manager.clone();
+                        let session_thread = tokio::spawn(async move {
+                            let mut session = Session::default();
+                            session.handle_client(tls_socket, local_account_manager, local_database_manager).await;
+                        });
+
+                        local_session_manager.write().await.add_session(SessionThread {
+                            handle: session_thread
+                        });
                     },
                     Err(err) => eprintln!("Failed to do handshake for {} from {}", addr, err),
                 }

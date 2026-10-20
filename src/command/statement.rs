@@ -81,7 +81,7 @@ impl<'command> Statement<'command> {
                                 }
                                 columns.push(ColumnTypeExpr {
                                     name,
-                                    data_type: *data_type,
+                                    data_type: data_type.clone(),
                                     primary_key,
                                     not_null,
                                 })

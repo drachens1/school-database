@@ -8,6 +8,7 @@ tokio = { version = "1", features = ["full"] }
 school-database-common = { path = "../school-database-common" }
 tokio-rustls = "0.26"
 rustls-pemfile = "2.1"
+rustc-hash = "2.1.0"
 
 [profile.dev]
 opt-level = 0

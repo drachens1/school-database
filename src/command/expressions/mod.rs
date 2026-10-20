@@ -6,3 +6,4 @@ pub mod auth;
 pub mod drop;
 pub mod use_;
 pub mod table;
+pub mod select;

@@ -1,8 +1,8 @@
-use crate::session::session::Session;
+use tokio::task::JoinHandle;
 
 
 pub struct SessionManager {
-    sessions: Vec<Session>,
+    sessions: Vec<SessionThread>,
 }
 impl SessionManager {
     pub fn new() -> Self {
@@ -11,7 +11,11 @@ impl SessionManager {
         }
     }
 
-    pub fn add_session(&mut self, session: Session) {
+    pub fn add_session(&mut self, session: SessionThread) {
         self.sessions.push(session);
     }
+}
+
+pub struct SessionThread {
+    pub handle: JoinHandle<()>
 }

@@ -1,5 +1,6 @@
 use crate::data_types::data_type::DataType;
 
+#[derive(Clone)]
 pub struct YamlDataType;
 impl DataType for YamlDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {

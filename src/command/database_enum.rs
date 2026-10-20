@@ -1,7 +1,6 @@
 use crate::data_types::data_type_enum::DataTypeEnum;
 
-
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub enum DatabaseToken<'command> {
     Ping,
     Create,
@@ -11,6 +10,7 @@ pub enum DatabaseToken<'command> {
     Auth,
     Drop,
     Use,
+    Select,
 
     Key,
     User,
@@ -21,14 +21,11 @@ pub enum DatabaseToken<'command> {
     Null,
     Primary,
 
-    DataType(DataTypeEnum),
+    DataType(DataTypeEnum<'command>),
 
     Identifier(&'command str),
-    Int(i32),
-    Float(f32),
     Char(char),
     Str(&'command str),
-    Bytes(&'command [u8]),
 
     Blank,
 }
@@ -61,69 +58,12 @@ impl<'command> DatabaseToken<'command> {
                 }
             },
 
-            _ => {
-                if let Ok(i) = text.parse::<i32>() {
-                    DatabaseToken::Int(i)
-                } else if let Ok(f) = text.parse::<f32>() {
-                    DatabaseToken::Float(f)
-                } else {
-                    DatabaseToken::Identifier(text)
-                }
+            text if let Some(data_type) = DataTypeEnum::parse_entry_token(text) => 
+                DatabaseToken::DataType(data_type),
+
+            text => {
+                DatabaseToken::Identifier(text)
             }
         })
-    }
-}
-
-#[derive(Copy, Clone)]
-pub enum BlankDatabaseToken {
-    Ping,
-    Create,
-    Delete,
-    Disable,
-    Enable,
-    Auth,
-    Drop,
-    Use,
-
-    Key,
-    User,
-    Database,
-    With,
-
-    Int,
-    Float,
-    Char,
-    Str,
-    Bytes,
-}
-
-impl<'command> PartialEq<BlankDatabaseToken> for DatabaseToken<'command> {
-    fn eq(&self, other: &BlankDatabaseToken) -> bool {
-        matches!(
-            (self, other),
-            (DatabaseToken::Ping, BlankDatabaseToken::Ping)
-                | (DatabaseToken::Create, BlankDatabaseToken::Create)
-                | (DatabaseToken::Delete, BlankDatabaseToken::Delete)
-                | (DatabaseToken::Disable, BlankDatabaseToken::Disable)
-                | (DatabaseToken::Enable, BlankDatabaseToken::Enable)
-                | (DatabaseToken::Auth, BlankDatabaseToken::Auth)
-                | (DatabaseToken::Drop, BlankDatabaseToken::Drop)
-                | (DatabaseToken::Use, BlankDatabaseToken::Use)
-                | (DatabaseToken::Key, BlankDatabaseToken::Key)
-                | (DatabaseToken::User, BlankDatabaseToken::User)
-                | (DatabaseToken::With, BlankDatabaseToken::With)
-                | (DatabaseToken::Database, BlankDatabaseToken::Database)
-                | (DatabaseToken::Int(_), BlankDatabaseToken::Int)
-                | (DatabaseToken::Float(_), BlankDatabaseToken::Float)
-                | (DatabaseToken::Char(_), BlankDatabaseToken::Char)
-                | (DatabaseToken::Str(_), BlankDatabaseToken::Str)
-                | (DatabaseToken::Bytes(_), BlankDatabaseToken::Bytes)
-        )
-    }
-}
-
-impl<'command> PartialEq<DatabaseToken<'command>> for BlankDatabaseToken {
-    fn eq(&self, other: &DatabaseToken<'command>) -> bool {
-        other == self
     }
 }

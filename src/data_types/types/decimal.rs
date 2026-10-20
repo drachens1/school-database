@@ -1,5 +1,6 @@
 use crate::data_types::data_type::DataType;
 
+#[derive(Clone)]
 pub struct DecimalDataType;
 impl DataType for DecimalDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {

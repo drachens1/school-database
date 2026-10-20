@@ -1,23 +1,52 @@
 use crate::data_types::{data_type::DataType, data_type_enum::DataTypeEnum};
 
 pub struct Table {
-    column: Vec<Column>,
-    row_size: usize,
-    fixed_data: Vec<u8>, 
-    tiers: [Tier; 6]
+    pub column: Vec<Column>,
+    pub row_size: usize,
+    pub fixed_data: Vec<u8>, 
+    pub tiers: [Tier; 6]
 }
 
 pub struct Column {
-    name: String,
-    data_type: DataTypeEnum,
+    pub name: String,
+    pub data_type: Box<dyn DataType + Send + Sync>,
 }
 
 pub struct Tier {
-    data_size: usize,
-    data: Vec<u8>,
+    pub data_size: usize,
+    pub data: Vec<u8>,
+}
+
+pub fn create_default_tiers() -> [Tier; 6] {
+    [
+        Tier {
+            data_size: 4,
+            data: vec![],
+        },
+        Tier {
+            data_size: 8,
+            data: vec![],
+        },
+        Tier {
+            data_size: 16,
+            data: vec![],
+        },
+        Tier {
+            data_size: 32,
+            data: vec![],
+        },
+        Tier {
+            data_size: 64,
+            data: vec![],
+        },
+        Tier {
+            data_size: 128,
+            data: vec![],
+        },
+    ]
 }
 
 pub struct Pointer {
-    location: u32, //Tier = first 3, offset = last 29
+    pub location: u32, //Tier = first 3, offset = last 29
 }
 
