@@ -26,6 +26,14 @@ impl DataType for EnumDataType {
             s.push_str(self.options.get(u16::from_le_bytes(raw_bytes.try_into().unwrap()) as usize).unwrap());
         }
     }
+    
+    fn fixed_size(&self) -> usize {
+        if self.options.len() <= 255 {
+            1
+        } else {
+            2
+        }
+    }
 }
 
 #[derive(Clone, Debug)]

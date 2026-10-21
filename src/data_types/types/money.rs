@@ -11,4 +11,8 @@ impl DataType for MoneyDataType {
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
 
     }
+    
+    fn fixed_size(&self) -> usize {
+        todo!()
+    }
 }

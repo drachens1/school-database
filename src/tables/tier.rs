@@ -1,16 +1,3 @@
-use crate::data_types::{data_type::DataType, data_type_enum::DataTypeEnum};
-
-pub struct Table {
-    pub column: Vec<Column>,
-    pub row_size: usize,
-    pub fixed_data: Vec<u8>, 
-    pub tiers: [Tier; 6]
-}
-
-pub struct Column {
-    pub name: String,
-    pub data_type: Box<dyn DataType + Send + Sync>,
-}
 
 pub struct Tier {
     pub data_size: usize,
@@ -46,7 +33,4 @@ pub fn create_default_tiers() -> [Tier; 6] {
     ]
 }
 
-pub struct Pointer {
-    pub location: u32, //Tier = first 3, offset = last 29
-}
 

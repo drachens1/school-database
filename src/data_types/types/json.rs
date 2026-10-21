@@ -13,4 +13,8 @@ impl DataType for JsonDataType {
             s.push_str(json_str);
         }
     }
+    
+    fn fixed_size(&self) -> usize {
+        0
+    }
 }

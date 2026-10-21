@@ -6,6 +6,8 @@ pub trait DataType {
     
     fn add_to(&self, raw_bytes: &[u8], s: &mut String);
 
+    fn fixed_size(&self) -> usize;
+
     fn as_data_type(self) -> Box<dyn DataType + Send + Sync> 
     where
         Self: Clone + Send + Sync + 'static,

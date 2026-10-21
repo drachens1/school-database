@@ -1,3 +1,7 @@
+use crate::data_types::types::inet::InetDataType;
+use crate::data_types::types::money::MoneyDataType;
+use crate::data_types::types::time::TimeDataType;
+use crate::data_types::types::timestamp::TimeStampDataType;
 use crate::data_types::types::unsignedinteger::UIntDataType;
 use crate::data_types::data_type_enum::DataTypeEnum::{Decimal, Unsignedinteger};
 use crate::data_types::types::bigint::BigIntDataType;
@@ -8,6 +12,7 @@ use crate::data_types::types::enum_type::{EnumDataType, EnumRepresentation};
 use crate::data_types::types::int::IntDataType;
 use crate::data_types::types::smallint::SmallIntDataType;
 use crate::data_types::types::text::TextDataType;
+use crate::data_types::types::uuid::UuidDataType;
 use crate::data_types::types::xml::XmlDataType;
 use crate::data_types::types::yaml::YamlDataType;
 use crate::data_types::{data_type::DataType, types::{bytea::Bytea, json::JsonDataType}};
@@ -44,17 +49,17 @@ impl DataTypeEnum {
             DataTypeEnum::Decimal => DecimalDataType.as_data_type(),
             DataTypeEnum::Double => DoubleDataType.as_data_type(),
             DataTypeEnum::EnumType(enum_representation) => EnumDataType { options: enum_representation.options }.as_data_type(),
-            DataTypeEnum::Inet => todo!(),
+            DataTypeEnum::Inet => InetDataType.as_data_type(),
             DataTypeEnum::Int => IntDataType.as_data_type(),
             DataTypeEnum::Json => JsonDataType.as_data_type(),
             DataTypeEnum::Jsonb => todo!(),
-            DataTypeEnum::Money => todo!(),
+            DataTypeEnum::Money => MoneyDataType.as_data_type(),
             DataTypeEnum::Smallint => SmallIntDataType.as_data_type(),
             DataTypeEnum::Text => TextDataType.as_data_type(),
-            DataTypeEnum::Time => todo!(),
-            DataTypeEnum::Timestamp => todo!(),
+            DataTypeEnum::Time => TimeDataType.as_data_type(),
+            DataTypeEnum::Timestamp => TimeStampDataType.as_data_type(),
             DataTypeEnum::Unsignedinteger => UIntDataType.as_data_type(),
-            DataTypeEnum::Uuid => todo!(),
+            DataTypeEnum::Uuid => UuidDataType.as_data_type(),
             DataTypeEnum::Xml => XmlDataType.as_data_type(),
             DataTypeEnum::Yaml => YamlDataType.as_data_type(),
         }

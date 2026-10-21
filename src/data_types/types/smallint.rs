@@ -14,6 +14,10 @@ impl DataType for SmallIntDataType {
         let smallint = i16::from_le_bytes(raw_bytes.try_into().unwrap());
         s.push_str(&format!("{}", smallint));
     }
+    
+    fn fixed_size(&self) -> usize {
+        2
+    }
 }
 
 

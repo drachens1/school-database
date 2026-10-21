@@ -13,6 +13,10 @@ impl DataType for BooleanDataType {
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
         s.push_str(&format!("{}", raw_bytes[0] != 0));
     }
+    
+    fn fixed_size(&self) -> usize {
+        1
+    }
 }
 
 

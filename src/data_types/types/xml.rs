@@ -13,5 +13,9 @@ impl DataType for XmlDataType {
             s.push_str(xml_str);
         }
     }
+    
+    fn fixed_size(&self) -> usize {
+        0
+    }
 }
 

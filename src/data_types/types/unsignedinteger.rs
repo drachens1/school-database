@@ -14,6 +14,10 @@ impl DataType for UIntDataType {
         let unsignedint = u32::from_le_bytes(raw_bytes.try_into().unwrap());
         s.push_str(&format!("{}", unsignedint));
     }
+    
+    fn fixed_size(&self) -> usize {
+        4
+    }
 }
 
 

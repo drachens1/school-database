@@ -1,7 +1,7 @@
 use rustc_hash::FxHashMap;
 use school_database_common::command_response::CommandResponse;
 
-use crate::{command::{accounts::{account::Account, account_manager::AccountManager}, response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, tables::row::{Column, Table}};
+use crate::{command::{accounts::{account::Account, account_manager::AccountManager}, response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, tables::table::Table};
 
 pub struct CommandHandler;
 impl CommandHandler {
@@ -23,20 +23,11 @@ impl CommandHandler {
                     });
                     rw.add_command_response(CommandResponse::Authorised);
                 }
-                if let Some(table) = &create.table_expr
-                    && let Some(current_database_name) = current_database {
-                        if let Some(database) = database_manager.get_database_mut(current_database_name) {
-                            database.table_names.insert(table.name.to_string(), Table {
-                                column: table.columns.iter().map(|column| Column {
-                                    name: column.name.to_string(),
-                                    data_type: column.data_type,
-                                }).collect(),
-                                row_size: todo!(),
-                                fixed_data: todo!(),
-                                tiers: todo!(),
-                            });
-                        }
+                if let Some(table) = &create.table_expr && let Some(current_database_name) = current_database {
+                    if let Some(database) = database_manager.get_database_mut(current_database_name) {
+                        database.table_names.insert(table.name.to_string(), Table::new(table.name, table.columns));
                     }
+                }
             },
             Statement::Delete(delete) => {
                 if let Some(user) = &delete.user_expr {

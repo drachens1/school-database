@@ -21,7 +21,7 @@ pub enum DatabaseToken<'command> {
     Null,
     Primary,
 
-    DataType(DataTypeEnum<'command>),
+    DataType(DataTypeEnum),
 
     Identifier(&'command str),
     Char(char),

@@ -4,16 +4,26 @@ use crate::data_types::data_type::DataType;
 pub struct InetDataType;
 impl DataType for InetDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
-        for number in text.replace("\'", "").split(".") {
+        let numbers = text.split(".");
+        let count = numbers.clone().count();todo!("remove this ugly clone");
+        if count != 4 || count != 6 {
+            return Err(format!("Invalid IP format, length is: {}", count))
+        }
+        for number in numbers {
             if let Ok(unumber) = number.parse::<u8>() {
                 bytes.push(unumber);
             }
         }
+        todo!("pad?? for ipv4 to ipv6?");
 
         Ok(())
     }
 
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
 
+    }
+    
+    fn fixed_size(&self) -> usize {
+        4
     }
 }

@@ -14,6 +14,9 @@ impl DataType for IntDataType {
         let int = i32::from_le_bytes(raw_bytes.try_into().unwrap());
         s.push_str(&format!("{}", int));
     }
+    
+    fn fixed_size(&self) -> usize {
+        4
+    }
 }
-
-
+ 

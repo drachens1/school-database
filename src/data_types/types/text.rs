@@ -13,5 +13,9 @@ impl DataType for TextDataType {
             s.push_str(text_str);
         }
     }
+    
+    fn fixed_size(&self) -> usize {
+        0
+    }
 }
 

@@ -13,4 +13,8 @@ impl DataType for YamlDataType {
             s.push_str(yaml_str);
         }
     }
+    
+    fn fixed_size(&self) -> usize {
+        0
+    }
 }

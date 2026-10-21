@@ -14,6 +14,10 @@ impl DataType for BigIntDataType {
         let bigint = i64::from_le_bytes(raw_bytes.try_into().unwrap());
         s.push_str(&format!("{}", bigint));
     }
+    
+    fn fixed_size(&self) -> usize {
+        8
+    }
 }
 
 
