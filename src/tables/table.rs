@@ -23,7 +23,7 @@ impl Table {
                 };
                 Column {
                     name: column_type.name.to_string(),
-                    relative_offset: relative_offset,
+                    relative_offset,
                     data_type,
                 }
             })

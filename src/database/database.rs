@@ -1,5 +1,6 @@
 use rustc_hash::FxHashMap;
-use crate::tables::row::Table;
+
+use crate::tables::table::Table;
 
 pub struct Database {
     pub name: String,

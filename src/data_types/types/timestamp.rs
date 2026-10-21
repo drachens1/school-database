@@ -42,10 +42,18 @@ impl DataType for TimeStampDataType {
     }
 
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+        let year = u16::from_le_bytes([raw_bytes[0], raw_bytes[1]]);
+        let month = raw_bytes[2];
+        let day = raw_bytes[3];
+
+        let hour = raw_bytes[4];
+        let minute = raw_bytes[5];
+        let second = raw_bytes[6];
+        s.push_str(&format!("{}:{}:{} {}:{}:{}", year, month, day, hour, minute, second));
 
     }
     
     fn fixed_size(&self) -> usize {
-        todo!()
+        7
     }
 }

@@ -4,6 +4,7 @@ use crate::data_types::data_type::DataType;
 pub struct InetDataType;
 impl DataType for InetDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
+        todo!("add actual support for ipv6");
         let numbers = text.split(".");
         let count = numbers.clone().count();
         if count != 4 || count != 6 {
@@ -23,10 +24,21 @@ impl DataType for InetDataType {
     }
 
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+        let first = raw_bytes[0];
+        let second = raw_bytes[1];
+        let third = raw_bytes[2];
+        let fourth = raw_bytes[3];
+        let fifth = raw_bytes[4];
+        let sixth = raw_bytes[5];
 
+        if fifth==0 && sixth==0 {
+            s.push_str(&format!("{}.{}.{}.{}", first, second, third, fourth));
+        } else {
+            s.push_str(&format!("{}.{}.{}.{}.{}.{}", first, second, third, fourth, fifth, sixth));
+        }
     }
     
     fn fixed_size(&self) -> usize {
-        4
+        6
     }
 }
