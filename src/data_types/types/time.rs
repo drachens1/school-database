@@ -4,11 +4,12 @@ use crate::data_types::data_type::DataType;
 pub struct TimeDataType;
 impl DataType for TimeDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
-        if let [hour_s, minute_s, second_s] = text.splitn(3, ":").collect::<Vec<&str>>() {
+        let mut parts = text.splitn(3, ":");
+        if let (Some(hour_s), Some(minute_s), Some(second_s)) = (parts.next(), parts.next(), parts.next()) {
             if let Ok(hour) = hour_s.parse::<u8>() {
                 bytes.push(hour);
             }
-            if let Ok(minute) = hour_s.parse::<u8>() {
+            if let Ok(minute) = minute_s.parse::<u8>() {
                 bytes.push(minute);
             }
             if let Ok(second) = second_s.parse::<u8>() {

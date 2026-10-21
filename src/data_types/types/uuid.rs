@@ -21,8 +21,7 @@ impl DataType for UuidDataType {
     fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
         for (i, &byte) in raw_bytes.iter().enumerate() {
             let [left, right] = bytes_to_hex_quad(byte);
-            if i == 7 || i == 11 || i == 15 || i == 19 {
-                todo!("make a proper thing");
+            if i == 3 || i == 5 || i == 7 || i == 9 {
                 s.push('-');
             }
             s.push(left);

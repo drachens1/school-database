@@ -5,7 +5,7 @@ pub struct InetDataType;
 impl DataType for InetDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
         let numbers = text.split(".");
-        let count = numbers.clone().count();todo!("remove this ugly clone");
+        let count = numbers.clone().count();
         if count != 4 || count != 6 {
             return Err(format!("Invalid IP format, length is: {}", count))
         }
@@ -14,7 +14,10 @@ impl DataType for InetDataType {
                 bytes.push(unumber);
             }
         }
-        todo!("pad?? for ipv4 to ipv6?");
+        if count == 4 {
+            bytes.push(0);
+            bytes.push(0);
+        }
 
         Ok(())
     }
