@@ -1,4 +1,3 @@
-
 use crate::command::{database_enum::DatabaseToken, statement::Statement};
 
 pub struct CommandDecoder;

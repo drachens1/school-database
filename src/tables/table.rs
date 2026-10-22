@@ -1,6 +1,6 @@
 use rustc_hash::FxHashMap;
 
-use crate::{command::{expressions::table::ColumnTypeExpr, response_writer::{self, ResponseWriter}}, tables::{column::Column, tier::{Tier, create_default_tiers}}};
+use crate::{command::{expressions::table::ColumnTypeExpr, response_writers::response_writer::ResponseWriter}, tables::{column::Column, tier::{Tier, create_default_tiers}}};
 
 pub struct Table {
     pub name: String,
@@ -10,7 +10,7 @@ pub struct Table {
     pub tiers: [Tier; 6]
 }
 
-impl Table {
+impl Table {//Newcastle, Leicester, Sussex, York, Northumbria University
     pub fn new(name: &str, columns_type: Vec<ColumnTypeExpr>) -> Self {
         let mut row_size = 0;
 

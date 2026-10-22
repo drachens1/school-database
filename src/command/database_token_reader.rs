@@ -1,4 +1,4 @@
-use crate::command::database_enum::{DatabaseToken};
+use crate::command::database_enum::DatabaseToken;
 
 pub struct DatabaseTokenReader<'command> {
     cmd_tokens: &'command Vec<DatabaseToken<'command>>,

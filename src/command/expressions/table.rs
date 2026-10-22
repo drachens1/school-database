@@ -6,7 +6,7 @@ pub struct TableExpr<'command> {
     pub columns: Vec<ColumnTypeExpr<'command>>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ColumnTypeExpr<'command> {
     pub name: &'command str,
     pub data_type: DataTypeEnum,

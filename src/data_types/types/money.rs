@@ -4,7 +4,7 @@ use crate::data_types::data_type::DataType;
 pub struct MoneyDataType;
 impl DataType for MoneyDataType {
     fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
-        let mut text_split = text.splitn(1, ".");
+        let mut text_split = text.splitn(2, ".");
 
         if let Some(value) = text_split.next() {
             if let Ok(mut money) = value.parse::<i64>() {

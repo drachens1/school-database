@@ -1,5 +1,5 @@
-use crate::data_types::hex_helper::{bytes_to_hex_quad, parse_hex_quad_bytes};
 use crate::data_types::data_type::DataType;
+use crate::data_types::hex_helper::{bytes_to_hex_quad, parse_hex_quad_bytes};
 
 #[derive(Clone)]
 pub struct UuidDataType;

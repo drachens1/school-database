@@ -22,5 +22,23 @@ impl Account {
     pub fn is_password_correct(&self, password: &str) -> bool {
         self.password == password
     }
+
+    pub fn to_account_session(&self) -> AccountSession {
+        AccountSession { name: self.name.clone(), permissions: self.user_permissions }
+    }
 }
 
+#[derive(Clone)]
+pub struct AccountSession {
+    pub name: String,
+    pub permissions: u8,
+}
+
+impl AccountSession {
+    pub fn new(name: String, permissions: u8) -> Self {
+        Self {
+            name,
+            permissions
+        }
+    }
+}

@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use crate::command::accounts::account::Account;
+use std::collections::HashMap;
 
 pub struct AccountManager {
     accounts: HashMap<String, Account>,
@@ -14,11 +14,16 @@ impl AccountManager {
         }
     }
 
-    pub fn verify_account_key(&self, key: &str) -> bool {
+    pub fn verify_account_key(&self, key: &str) -> (bool, Option<&Account>) {
         if let Some(username) = self.account_keys.get(key) {
-            return self.accounts.contains_key(username)
+            if let Some(account) = self.accounts.get(username) {
+                (true, Some(account))
+            } else {
+                (false, None)
+            }
+        } else {
+            (false, None)
         }
-        false
     }
 
     pub fn add_account(&mut self, account: Account) {

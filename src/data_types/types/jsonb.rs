@@ -1,5 +1,4 @@
 use crate::data_types::data_type::DataType;
-use crate::data_types::types::int::IntDataType;
 
 #[derive(Clone)]
 pub struct JsonbDataType;

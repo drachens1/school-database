@@ -1,21 +1,19 @@
-use std::sync::{Arc};
-use std::thread::JoinHandle;
+use crate::command::accounts::account::{Account, AccountSession};
+use crate::command::accounts::account_manager::AccountManager;
+use crate::command::command_handler::CommandHandler;
+use crate::command::response_writers::response_writer::ResponseWriter;
+use crate::command::statement::Statement;
+use crate::command_decoder::CommandDecoder;
+use crate::database::database_manager::DatabaseManager;
+use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::RwLock;
 use tokio_rustls::server::TlsStream;
-use crate::command;
-use crate::command::accounts::account_manager::AccountManager;
-use crate::command_decoder::CommandDecoder;
-use crate::command::response_writer::ResponseWriter;
-use crate::command::statement::Statement;
-use crate::command::command_handler::CommandHandler;
-use crate::command::accounts::account::Account;
-use crate::database::database_manager::DatabaseManager;
 
 #[derive(Default)]
 pub struct Session {
-    pub account: Option<Account>, //If it is some then its authenticated
+    pub account: Option<AccountSession>, //If it is some then its authenticated
     pub active_database: Option<String>,
 }
 impl Session {
@@ -44,7 +42,7 @@ impl Session {
                         .map_err(|e| format!("Failed to turn the tokens into a command {}", e))
                     }).collect::<Result<Vec<Statement>, String>>().unwrap()
                     .iter().map(|statement| {
-                        CommandHandler::handle_command(statement, &mut account_manager, &mut database_manager, &mut rw, &mut self.active_database)
+                        CommandHandler::handle_command(statement, &mut account_manager, &mut database_manager, &mut rw, &mut self.active_database, &mut self.account)
                     }).collect();
 
                     socket.write_all(rw.current_data()).await.unwrap();

@@ -1,5 +1,5 @@
-use rustc_hash::FxHashMap;
 use crate::database::database::Database;
+use rustc_hash::FxHashMap;
 
 #[derive(Default)]
 pub struct DatabaseManager {

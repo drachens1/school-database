@@ -1,4 +1,4 @@
-use crate::data_types::{data_type::DataType, data_type_enum::DataTypeEnum};
+use crate::data_types::data_type::DataType;
 
 pub struct Column {
     pub name: String,
