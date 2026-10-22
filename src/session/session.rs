@@ -9,7 +9,7 @@ use crate::command::accounts::account_manager::AccountManager;
 use crate::command_decoder::CommandDecoder;
 use crate::command::response_writer::ResponseWriter;
 use crate::command::statement::Statement;
-use crate::command::handler::CommandHandler;
+use crate::command::command_handler::CommandHandler;
 use crate::command::accounts::account::Account;
 use crate::database::database_manager::DatabaseManager;
 

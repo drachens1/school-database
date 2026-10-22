@@ -1,3 +1,4 @@
+use crate::command::expressions::select::{ColumnsReturnExpr, SelectExpr};
 use crate::command::expressions::table::{ColumnTypeExpr, TableExpr};
 use crate::command::expressions::use_::UseExpr;
 use crate::command::expressions::auth::{AuthExpr, KeyExpr, PasswordExpr};
@@ -11,7 +12,6 @@ use crate::command::{database_enum::DatabaseToken, database_token_reader::Databa
 #[derive(Debug)]
 pub enum Statement<'command> {
     Ping,
-    Select(Select),
     Create(CreateExpr<'command>),
     Delete(DeleteExpr<'command>),
     Disable(DisableExpr<'command>),
@@ -19,6 +19,7 @@ pub enum Statement<'command> {
     Enable(EnableExpr<'command>),
     Drop(DropExpr<'command>),
     Use(UseExpr<'command>),
+    Select(SelectExpr<'command>),
 }
 
 impl<'command> Statement<'command> {
@@ -175,17 +176,24 @@ impl<'command> Statement<'command> {
                     None
                 }
             })),
+            DatabaseToken::Select => Some(Self::Select(SelectExpr {
+                columns_return_expr: ColumnsReturnExpr {
+                    columns: {
+                        let mut columns = vec![];
+                        while let [ DatabaseToken::Str(name) ] = token_reader.remaining_num(1) {
+                            token_reader.advance(1);
+                            columns.push(*name)
+                        }
+                        Some(columns)
+                    },
+                },
+                table: if let [ DatabaseToken::Str(name) ] = token_reader.remaining_num(1) {
+                    name
+                } else {
+                    unimplemented!()
+                },
+            })),
             _ => None
         }
     }
-}
-
-#[derive(Debug)]
-pub struct Select {
-    where_expr: Option<WhereExpr>
-}
-
-#[derive(Debug)]
-pub struct WhereExpr {
-
 }

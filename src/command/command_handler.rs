@@ -10,7 +10,23 @@ impl CommandHandler {
             Statement::Ping => {
                 rw.add_str("pong")
             },
-            Statement::Select(select) => todo!(),
+            Statement::Select(select) => {
+                if let Some(database_s) = current_database {
+                    if let Some(database) = database_manager.get_database_mut(database_s) {
+                        if let Some(table) = database.get_table_mut(select.table) {
+                            if let Some(columns) = &select.columns_return_expr.columns {
+                                for column in columns.iter() {
+                                    if column=="*" {
+                                        continue;
+                                    }
+                                }
+                            }
+
+                            
+                        }
+                    }
+                }
+            },
             Statement::Create(create) => {
                 if let Some(user) = &create.user_expr {
                     account_manager.add_account(Account::new(user.name.to_string(), user.password.to_string(), 0));

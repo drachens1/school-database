@@ -1,13 +1,13 @@
 
 #[derive(Debug)]
 pub struct SelectExpr<'command> {
-    columns_return_expr: ColumnsReturnExpr<'command>,
-    table: &'command str,
+    pub columns_return_expr: ColumnsReturnExpr<'command>,
+    pub table: &'command str,
 }
 
 #[derive(Debug)]
 pub struct ColumnsReturnExpr<'command> {
-    columns: Vec<&'command str>
+    pub columns: Option<Vec<&'command str>>
 }
 
 

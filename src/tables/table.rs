@@ -1,8 +1,10 @@
-use crate::{command::expressions::table::ColumnTypeExpr, tables::{column::Column, tier::{Tier, create_default_tiers}}};
+use rustc_hash::FxHashMap;
+
+use crate::{command::{expressions::table::ColumnTypeExpr, response_writer::{self, ResponseWriter}}, tables::{column::Column, tier::{Tier, create_default_tiers}}};
 
 pub struct Table {
     pub name: String,
-    pub columns: Vec<Column>,
+    pub columns: FxHashMap<String, Column>,
     pub row_size: usize,
     pub fixed_data: Vec<u8>, 
     pub tiers: [Tier; 6]
@@ -11,7 +13,8 @@ pub struct Table {
 impl Table {
     pub fn new(name: &str, columns_type: Vec<ColumnTypeExpr>) -> Self {
         let mut row_size = 0;
-        let columns: Vec<Column> = columns_type.iter()
+
+        let columns: FxHashMap<String ,Column> = columns_type.iter()
             .map(|column_type| {
                 let data_type = column_type.data_type.clone().to_data_type();
                 let relative_offset = row_size.clone();
@@ -21,11 +24,12 @@ impl Table {
                 } else {
                     size
                 };
-                Column {
-                    name: column_type.name.to_string(),
+                let column_name = column_type.name.to_string();
+                (column_name.clone(), Column {
+                    name: column_name,
                     relative_offset,
                     data_type,
-                }
+                })
             })
             .collect();
 
@@ -36,5 +40,17 @@ impl Table {
             fixed_data: vec![],
             tiers: create_default_tiers()
         }
+    }
+
+    pub fn get_all_data_from_column(&self, column_name: &str, response_writer: &mut ResponseWriter) {
+
+    }
+
+    pub fn get_column(&self, column_name: &str) -> Option<&Column> {
+        self.columns.get(column_name)
+    }
+
+    pub fn get_column_mut(&mut self, column_name: &str) -> Option<&mut Column> {
+        self.columns.get_mut(column_name)
     }
 }
