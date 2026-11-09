@@ -1,5 +1,6 @@
+use directories::ProjectDirs;
 use crate::command::accounts::account::AccountSession;
-use std::{fs::OpenOptions, io::Write, path::PathBuf, sync::Arc};
+use std::{fs::{OpenOptions, create_dir_all}, io::Write, path::{Path, PathBuf}, sync::Arc};
 use chrono::{Datelike, Local, Timelike};
 use tokio::{sync::mpsc::{Sender, channel}};
 
@@ -24,11 +25,12 @@ impl LogType {
 pub struct LogMessage {
     log_type: Option<LogType>,
     time: String,
-    sender: String,
+    sender: Option<String>,
     active_database: Option<String>,
     text: String,
 }
 
+#[derive(Clone)]
 pub struct Logger {
     sender: Arc<Sender<LogMessage>>,
 }
@@ -37,37 +39,51 @@ impl Logger {
     pub fn new() -> Self {
         let (tx, mut rx) = channel::<LogMessage>(100);
 
+
         tokio::spawn(async move {
+            let project_dirs = ProjectDirs::from("tom", "school", "database").unwrap();
+            let data_dir = project_dirs.data_dir();
+            let logs = data_dir.to_str().unwrap();
+
             while let message_opt = rx.recv().await {
                 if let Some(message) = message_opt {
-                    let (mut global_location, mut user_location) = 
-                        get_locations_to_save_to(if message.sender=="System" { None } else { Some(&message.sender) });
+                    let (global_location_dirs, global_location, user_location) = 
+                        get_locations_to_save_to(logs, &message.sender);
+                    let sender = match message.sender {
+                        Some(user) => user,
+                        None => "System".to_string(),
+                    };
+
                     let formatted = if let Some(log) = message.log_type {
-                        format!("{} {} {} {}", message.time, message.sender, log.as_str(), message.text)
+                        format!("{} {} {} {}", message.time, sender, log.as_str(), message.text)
                     } else {
                         if let Some(database) = message.active_database {
-                            format!("{} {} {} {}", message.time, message.sender, database, message.text)
+                            format!("{} {} {} {}", message.time, sender, database, message.text)
                         } else {
-                            format!("{} {} {}", message.time, message.sender, message.text)
+                            format!("{} {} {}", message.time, sender, message.text)
                         }
                     };
+                    println!("{}", formatted);
+
+                    create_dir_all(global_location_dirs).unwrap();
                     
                     let mut global_file = OpenOptions::new()
                         .append(true)
                         .create(true)
                         .open(global_location)
-                        .expect("Failed to open log file");
+                        .expect("Failed to open global log file");
 
                     let _ = global_file.write_all(formatted.as_bytes());
                     let _ = global_file.flush();
 
-
                     if let Some(user_location) = user_location {
+                        create_dir_all(user_location.0).unwrap();
+
                         let mut user_file = OpenOptions::new()
                             .append(true)
                             .create(true)
-                            .open(user_location)
-                            .expect("Failed to open log file");
+                            .open(user_location.1)
+                            .expect("Failed to open user log file");
 
                         let _ = user_file.write_all(formatted.as_bytes());
                         let _ = user_file.flush();
@@ -84,25 +100,25 @@ impl Logger {
         }
     }
 
-    pub async fn system_log(&self, log_type: LogType, text: &str) -> Result<(), String> {
+    pub async fn system_log(&self, log_type: LogType, text: impl Into<String>) -> Result<(), String> {
         let message = LogMessage {
             log_type: Some(log_type),
             time: Self::get_formatted_minute(),
-            sender: "SYSTEM".to_string(),
+            sender: None,
             active_database: None,
-            text: text.to_string(),
+            text: text.into(),
         };
 
         self.sender.send(message).await.map_err(|e| format!("Failed to send off a system log: {e}"))
     }
 
-    pub async fn user_log(&self, account_session: AccountSession, active_database: Option<String>, command: &str) -> Result<(), String>{
+    pub async fn user_log(&self, account_session: &AccountSession, active_database: Option<String>, command: impl Into<String>) -> Result<(), String>{
         let message = LogMessage {
             log_type: None,
             time: Self::get_formatted_minute(),
-            sender: account_session.name.clone(),
+            sender: Some(account_session.name.clone()),
             active_database,
-            text: command.to_string(),
+            text: command.into(),
         };
 
         self.sender.send(message).await.map_err(|e| format!("Failed to send off a user log: {e}"))
@@ -116,12 +132,14 @@ impl Logger {
 
 const MONTHS: [&'static str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-pub fn get_locations_to_save_to(user_opt: Option<&str>) -> (PathBuf, Option<PathBuf>) {
+pub fn get_locations_to_save_to(logs: &str, user_opt: &Option<String>) -> (PathBuf, PathBuf, Option<(PathBuf, PathBuf)>) {
     let date = Local::now();
-    let file_name = format!("{}-{}-{}.log", date.year(), date.month(), date.day());
-    let month = MONTHS[date.month() as usize];
-    (PathBuf::from(format!("/logs/global/{month}/{file_name}")), if let Some(user) = user_opt {
-        Some(PathBuf::from(format!("/logs/users/{user}/{month}/{file_name}")))
+    let file_name = format!("{}-{:02}-{:02}.log", date.year(), date.month(), date.day());
+    let month = MONTHS[(date.month() - 1) as usize];
+    (PathBuf::from(format!("{logs}\\logs\\global\\{month}")), 
+    PathBuf::from(format!("{logs}\\logs\\global\\{month}\\{file_name}")), if let Some(user) = user_opt {
+        Some((PathBuf::from(format!("{logs}\\logs\\users\\{user}/{month}")), 
+        PathBuf::from(format!("{logs}\\logs\\users\\{user}/{month}\\{file_name}"))))
     } else {
         None
     })

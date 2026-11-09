@@ -1,12 +1,11 @@
 use rustc_hash::FxHashMap;
 use school_database_common::command_response::CommandResponse;
 
-use crate::{command::{accounts::{account::{Account, AccountSession}, account_manager::AccountManager}, response_writers::response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, tables::table::Table};
+use crate::{command::{accounts::{account::{Account, AccountSession}, account_manager::AccountManager}, response_writers::response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, logging::logger::Logger, tables::table::Table};
 
 pub struct CommandHandler;
 impl CommandHandler {
-    pub fn handle_command<'command>(statement: &'command Statement<'command>, account_manager: &mut AccountManager,  database_manager: &mut DatabaseManager, rw: &mut ResponseWriter, current_database: &mut Option<String>, current_account: &mut Option<AccountSession>) {
-        println!("handle");
+    pub fn handle_command<'command>(statement: &'command Statement<'command>, account_manager: &mut AccountManager,  database_manager: &mut DatabaseManager, rw: &mut ResponseWriter, current_database: &mut Option<String>, current_account: &mut Option<AccountSession>, logger: &Logger) {
         if current_account.is_none() {
             match statement {
                 Statement::Create(create) => {
@@ -46,7 +45,7 @@ impl CommandHandler {
         else if let Some(account) = current_account {
             match statement {
                 Statement::Ping => {
-                    rw.add_str("pong")
+                    rw.add_str("pong");
                 },
                 Statement::Select(select) => {
                     if let Some(database_s) = current_database {

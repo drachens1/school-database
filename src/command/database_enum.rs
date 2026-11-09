@@ -54,7 +54,7 @@ impl<'command> DatabaseToken<'command> {
                 if text.len() == 1 {
                     DatabaseToken::Char(text.chars().next().unwrap())
                 } else {
-                    DatabaseToken::Str(text)
+                    DatabaseToken::Str(text.retain(|c| {!['\"', '\''].contains(&c)}))
                 }
             },
 

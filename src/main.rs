@@ -21,6 +21,7 @@ use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use crate::command::accounts::account_manager::AccountManager;
 use crate::command::ip_manager::IpManager;
 use crate::database::database_manager::DatabaseManager;
+use crate::logging::logger::{LogType, Logger};
 use crate::session::session::Session;
 use crate::session::session_manager::{SessionManager, SessionThread};
 
@@ -38,6 +39,8 @@ fn load_key() -> PrivateKeyDer<'static> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    let logger = Logger::new();
+
     let certificates = load_certificates();
     let key = load_key();
 
@@ -56,7 +59,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let session_manager = Arc::new(RwLock::new(SessionManager::new()));
     let ip_manager = Arc::new(RwLock::new(IpManager::default()));
 
-    println!("Started on binding:{}", binding);
+    logger.system_log(LogType::Info, &format!("Started on binding: {}", binding)).await.unwrap();
+
     loop {
         let acceptor = acceptor.clone();
 
@@ -69,13 +73,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 drop(local_ip_manager);
                 match acceptor.accept(socket).await {
                     Ok(tls_socket) => {
-                        println!("Connected through tls!");
+
+                        logger.system_log(LogType::Info, format!("Receieved a connection from: {}", addr.ip())).await.unwrap();
                         
                         let local_account_manager = account_manager.clone();
                         let local_database_manager = database_manager.clone();
                         let local_session_manager = session_manager.clone();
+                        let local_logger = logger.clone();
                         let session_thread = tokio::spawn(async move {
-                            let mut session = Session::default();
+                            let mut session = Session::new(local_logger);
                             session.handle_client(tls_socket, local_account_manager, local_database_manager).await;
                         });
 
@@ -83,11 +89,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
                             handle: session_thread
                         });
                     },
-                    Err(err) => eprintln!("Failed to do handshake for {} from {}", addr, err),
+                    Err(err) =>  logger.system_log(LogType::Error, format!("Failed to do handshake for {} from {}", addr, err)).await.unwrap(),
                 }
             },
             Err(_) => todo!(),
         }
 
     }
+
 }

@@ -5,18 +5,27 @@ use crate::command::response_writers::response_writer::ResponseWriter;
 use crate::command::statement::Statement;
 use crate::command_decoder::CommandDecoder;
 use crate::database::database_manager::DatabaseManager;
+use crate::logging::logger::Logger;
 use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::RwLock;
 use tokio_rustls::server::TlsStream;
 
-#[derive(Default)]
 pub struct Session {
     pub account: Option<AccountSession>, //If it is some then its authenticated
     pub active_database: Option<String>,
+    pub logger: Logger,
 }
 impl Session {
+    pub fn new(logger: Logger) -> Self {
+        Self {
+            account: None,
+            active_database: None,
+            logger,
+        }
+    }
+
     pub async fn handle_client(&mut self, mut socket: TlsStream<TcpStream>, local_account_manager: Arc<RwLock<AccountManager>>, local_database_manager: Arc<RwLock<DatabaseManager>>) {
         let mut input_data = [0; 2048];
 
@@ -28,6 +37,9 @@ impl Session {
                 },
                 Ok(n) => {
                     let txt = String::from_utf8(input_data[0..n].to_vec()).unwrap();
+                    if let Some(account_session) = &self.account {
+                        self.logger.user_log(account_session, self.active_database.clone(), txt.clone()).await.unwrap();
+                    }
                     let command_tokens_opt = CommandDecoder::tokenise_string(&txt);
                     if command_tokens_opt.is_err() {
                         println!("Received an invalid command {}", txt);
@@ -42,7 +54,7 @@ impl Session {
                         .map_err(|e| format!("Failed to turn the tokens into a command {}", e))
                     }).collect::<Result<Vec<Statement>, String>>().unwrap()
                     .iter().map(|statement| {
-                        CommandHandler::handle_command(statement, &mut account_manager, &mut database_manager, &mut rw, &mut self.active_database, &mut self.account)
+                        CommandHandler::handle_command(statement, &mut account_manager, &mut database_manager, &mut rw, &mut self.active_database, &mut self.account, &self.logger)
                     }).collect();
 
                     socket.write_all(rw.current_data()).await.unwrap();

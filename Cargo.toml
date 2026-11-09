@@ -11,6 +11,7 @@ rustls-pemfile = "2.1"
 indexmap = { version = "2.0" }
 rustc-hash = { version = "2.1.0" }
 chrono = { version = "0.4.45" }
+directories = { version = "6.0" }
 
 [profile.dev]
 opt-level = 0
