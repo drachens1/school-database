@@ -21,6 +21,10 @@ impl ResponseWriter {
         self.current_data.extend(str.bytes().collect::<Vec<u8>>());
     }
 
+    pub fn add_str_no_nl(&mut self, str: &str) {
+        self.current_data.extend(str.bytes().collect::<Vec<u8>>());
+    }
+
     pub fn add_bytes(&mut self, bytes: &[u8]) {
         self.add_new_line_if_not_empty();
         self.current_data.extend_from_slice(bytes);

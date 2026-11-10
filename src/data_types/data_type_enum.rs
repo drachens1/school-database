@@ -77,7 +77,7 @@ impl DataTypeEnum {
             text if text.eq_ignore_ascii_case("jsonb") => Some(Self::Jsonb),
             text if text.eq_ignore_ascii_case("money") => Some(Self::Money),
             text if text.eq_ignore_ascii_case("smallint") => Some(Self::Smallint),
-            text if text.eq_ignore_ascii_case("text") || text.eq_ignore_ascii_case("varchar") => Some(Self::Text),
+            text if text.eq_ignore_ascii_case("text") || text.to_lowercase().contains("varchar") => Some(Self::Text),
             text if text.eq_ignore_ascii_case("time") => Some(Self::Time),
             text if text.eq_ignore_ascii_case("timestamp") => Some(Self::Timestamp),
             text if text.eq_ignore_ascii_case("unsignedinteger") || text.eq_ignore_ascii_case("int unsigned") => Some(Self::Unsignedinteger),

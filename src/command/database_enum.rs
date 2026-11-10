@@ -67,7 +67,7 @@ impl<'command> DatabaseToken<'command> {
                 DatabaseToken::DataType(data_type),
 
             text => {
-                DatabaseToken::Identifier(text)
+                DatabaseToken::Identifier(text.trim_matches(','))
             }
         })
     }

@@ -18,8 +18,8 @@ impl Table {
         let columns: FxHashMap<String ,Column> = columns_type.iter()
             .map(|column_type| {
                 let data_type = column_type.data_type.clone().to_data_type();
-                let relative_offset = row_size.clone();
-                let mut relative_end = relative_offset.clone();
+                let relative_offset = row_size;
+                let mut relative_end = relative_offset;
                 let size = data_type.fixed_size();
                 row_size += if size == 0 {
                     relative_end+=4;

@@ -45,7 +45,7 @@ impl<'command> Statement<'command> {
                 },
                 database_expr: if let [
                     DatabaseToken::Database,
-                    DatabaseToken::Str(name)
+                    DatabaseToken::Identifier(name)
                 ] = token_reader.remaining_num(2) {
                     Some(DatabaseExpr {
                         name
@@ -171,7 +171,7 @@ impl<'command> Statement<'command> {
             })),
             DatabaseToken::Use => Some(Self::Use(UseExpr {
                 name: if let [
-                    DatabaseToken::Str(name)
+                    DatabaseToken::Identifier(name)
                 ] = token_reader.remaining_num(1) {
                     Some(name)
                 } else {
@@ -182,10 +182,11 @@ impl<'command> Statement<'command> {
                 columns_return_expr: ColumnsReturnExpr {
                     columns: {
                         let mut columns = vec![];
-                        while let [ DatabaseToken::Str(name) ] = token_reader.remaining_num(1) {
+                        while let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
                             token_reader.advance(1);
                             columns.push(*name)
                         }
+                        token_reader.advance(1);
                         Some(columns)
                     },
                 },

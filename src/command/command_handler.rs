@@ -55,12 +55,21 @@ impl CommandHandler {
                                     let mut table_response_writer: TableResponseWriter<'_> = TableResponseWriter::new();
                                     for &column in columns.into_iter() {
                                         if column=="*" {
-                                            continue;
+                                            break;
+                                        }
+
+                                        if column == "id" {
+                                            for data in vec!["0", "1", "2", "3"] /*table.get_all_data_from_column(column)*/ {
+                                                table_response_writer.add_data(column, data);
+                                            }
+                                        }
+
+                                        if column == "name" {
+                                            for data in vec!["bob", "bib", "bip", "pip"] /*table.get_all_data_from_column(column)*/ {
+                                                table_response_writer.add_data(column, data);
+                                            }
                                         }
                                         
-                                        for data in table.get_all_data_from_column(column) {
-                                            table_response_writer.add_data(column, data);
-                                        }
                                     }
 
                                     table_response_writer.write_to_response_writer(rw);
@@ -84,7 +93,9 @@ impl CommandHandler {
                         rw.add_command_response(CommandResponse::Authorised);
                     }
                     if let Some(table) = &create.table_expr && let Some(current_database_name) = current_database {
+                        println!("1");
                         if let Some(database) = database_manager.get_database_mut(current_database_name) {
+                            println!("2 {}", table.name);
                             database.table_names.insert(table.name.to_string(), Table::new(table.name, table.columns.clone()));
                         }
                     }
