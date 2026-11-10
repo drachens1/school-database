@@ -1,7 +1,7 @@
 use rustc_hash::FxHashMap;
 use school_database_common::command_response::CommandResponse;
 
-use crate::{command::{accounts::{account::{Account, AccountSession}, account_manager::AccountManager}, response_writers::response_writer::ResponseWriter, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, logging::logger::Logger, tables::table::Table};
+use crate::{command::{accounts::{account::{Account, AccountSession}, account_manager::AccountManager}, response_writers::{response_writer::ResponseWriter, table_response_writer::{self, TableResponseWriter}}, statement::Statement}, database::{database::Database, database_manager::DatabaseManager}, logging::logger::Logger, tables::table::Table};
 
 pub struct CommandHandler;
 impl CommandHandler {
@@ -52,11 +52,18 @@ impl CommandHandler {
                         if let Some(database) = database_manager.get_database_mut(database_s) {
                             if let Some(table) = database.get_table_mut(select.table) {
                                 if let Some(columns) = &select.columns_return_expr.columns {
-                                    for column in columns.into_iter() {
-                                        if column==&"*" {
+                                    let mut table_response_writer: TableResponseWriter<'_> = TableResponseWriter::new();
+                                    for &column in columns.into_iter() {
+                                        if column=="*" {
                                             continue;
                                         }
+                                        
+                                        for data in table.get_all_data_from_column(column) {
+                                            table_response_writer.add_data(column, data);
+                                        }
                                     }
+
+                                    table_response_writer.write_to_response_writer(rw);
                                 }
                             }
                         }

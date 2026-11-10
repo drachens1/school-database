@@ -31,7 +31,9 @@ impl<'command> DatabaseTokenReader<'command> {
     }
 
     pub fn remaining_num_advance(&mut self, count: usize) -> &'command [DatabaseToken<'command>] {
-        let tokens = &self.cmd_tokens[self.index..self.index+count];
+        let start = self.index.min(self.cmd_tokens.len());
+        let end = (self.index + count).min(self.cmd_tokens.len());
+        let tokens = &self.cmd_tokens[start..end];
         self.advance(count);
         tokens
     }

@@ -25,6 +25,7 @@ pub enum Statement<'command> {
 impl<'command> Statement<'command> {
     pub fn from_token(cmd_tokens: &'command Vec<DatabaseToken<'command>>) -> Option<Self> {
         let mut token_reader = DatabaseTokenReader::new(cmd_tokens);
+        println!("{:?}", token_reader.cmd_tokens());
         let database_token = token_reader.next();
         match database_token.unwrap() {
             DatabaseToken::Ping => Some(Self::Ping),
@@ -54,13 +55,14 @@ impl<'command> Statement<'command> {
                 },
                 table_expr: if let [
                     DatabaseToken::Table,
-                    DatabaseToken::Identifier(name)
-                ] = token_reader.remaining_num(2) {
+                    DatabaseToken::Identifier(name),
+                    DatabaseToken::Bracket,
+                ] = token_reader.remaining_num(3) {
                     Some(TableExpr {
                         name,
                         columns: {
                             let mut columns = vec![];
-                            token_reader.advance(2);
+                            token_reader.advance(3);
                             while let [
                                 DatabaseToken::Identifier(name),
                                 DatabaseToken::DataType(data_type),
@@ -187,7 +189,7 @@ impl<'command> Statement<'command> {
                         Some(columns)
                     },
                 },
-                table: if let [ DatabaseToken::Str(name) ] = token_reader.remaining_num(1) {
+                table: if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
                     name
                 } else {
                     unimplemented!()

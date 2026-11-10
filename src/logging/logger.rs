@@ -32,20 +32,21 @@ pub struct LogMessage {
 
 #[derive(Clone)]
 pub struct Logger {
-    sender: Arc<Sender<LogMessage>>,
+    sender: Arc<Sender<Option<LogMessage>>>,
 }
 
 impl Logger {
     pub fn new() -> Self {
-        let (tx, mut rx) = channel::<LogMessage>(100);
+        let (tx, mut rx) = channel::<Option<LogMessage>>(20);
 
 
         tokio::spawn(async move {
-            let project_dirs = ProjectDirs::from("tom", "school", "database").unwrap();
-            let data_dir = project_dirs.data_dir();
+            let data_dir = ProjectDirs::from("tom", "school", "database")
+                .map(|dirs| dirs.data_dir().to_path_buf())
+                .unwrap_or_else(PathBuf::new) ;
             let logs = data_dir.to_str().unwrap();
 
-            while let message_opt = rx.recv().await {
+            while let Some(message_opt) = rx.recv().await {
                 if let Some(message) = message_opt {
                     let (global_location_dirs, global_location, user_location) = 
                         get_locations_to_save_to(logs, &message.sender);
@@ -65,7 +66,10 @@ impl Logger {
                     };
                     println!("{}", formatted);
 
-                    create_dir_all(global_location_dirs).unwrap();
+                    match create_dir_all(global_location_dirs) {
+                        Ok(_) => (),
+                        Err(_) => (),
+                    }
                     
                     let mut global_file = OpenOptions::new()
                         .append(true)
@@ -77,7 +81,10 @@ impl Logger {
                     let _ = global_file.flush();
 
                     if let Some(user_location) = user_location {
-                        create_dir_all(user_location.0).unwrap();
+                        match create_dir_all(user_location.0) {
+                            Ok(_) => (),
+                            Err(_) => (),
+                        }
 
                         let mut user_file = OpenOptions::new()
                             .append(true)
@@ -109,7 +116,7 @@ impl Logger {
             text: text.into(),
         };
 
-        self.sender.send(message).await.map_err(|e| format!("Failed to send off a system log: {e}"))
+        self.sender.send(Some(message)).await.map_err(|e| format!("Failed to send off a system log: {e}"))
     }
 
     pub async fn user_log(&self, account_session: &AccountSession, active_database: Option<String>, command: impl Into<String>) -> Result<(), String>{
@@ -121,7 +128,7 @@ impl Logger {
             text: command.into(),
         };
 
-        self.sender.send(message).await.map_err(|e| format!("Failed to send off a user log: {e}"))
+        self.sender.send(Some(message)).await.map_err(|e| format!("Failed to send off a user log: {e}"))
     }
         
     pub fn get_formatted_minute() -> String {
@@ -138,8 +145,8 @@ pub fn get_locations_to_save_to(logs: &str, user_opt: &Option<String>) -> (PathB
     let month = MONTHS[(date.month() - 1) as usize];
     (PathBuf::from(format!("{logs}\\logs\\global\\{month}")), 
     PathBuf::from(format!("{logs}\\logs\\global\\{month}\\{file_name}")), if let Some(user) = user_opt {
-        Some((PathBuf::from(format!("{logs}\\logs\\users\\{user}/{month}")), 
-        PathBuf::from(format!("{logs}\\logs\\users\\{user}/{month}\\{file_name}"))))
+        Some((PathBuf::from(format!("{logs}\\logs\\users\\{user}\\{month}")), 
+        PathBuf::from(format!("{logs}\\logs\\users\\{user}\\{month}\\{file_name}"))))
     } else {
         None
     })

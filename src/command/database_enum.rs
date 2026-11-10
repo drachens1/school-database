@@ -11,6 +11,8 @@ pub enum DatabaseToken<'command> {
     Drop,
     Use,
     Select,
+    From,
+    Bracket,
 
     Key,
     User,
@@ -49,12 +51,15 @@ impl<'command> DatabaseToken<'command> {
             text if text.eq_ignore_ascii_case("Not") => Self::Not,
             text if text.eq_ignore_ascii_case("Null") => Self::Null,
             text if text.eq_ignore_ascii_case("Primary") => Self::Primary,
+            text if text.eq_ignore_ascii_case("Select") => Self::Select,
+            text if text.eq_ignore_ascii_case("From") => Self::From,
+            text if text.eq_ignore_ascii_case("(") || text.eq_ignore_ascii_case(")") => Self::Bracket,
 
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
                     DatabaseToken::Char(text.chars().next().unwrap())
                 } else {
-                    DatabaseToken::Str(text.retain(|c| {!['\"', '\''].contains(&c)}))
+                    DatabaseToken::Str(text.trim_matches(&['\"', '\''][..]))
                 }
             },
 
