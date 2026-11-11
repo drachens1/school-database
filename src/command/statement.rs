@@ -193,14 +193,33 @@ impl<'command> Statement<'command> {
                 },
                 table: if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
                     name
-|\                    unimplemented!()
+                } else {
+                    unimplemented!()
                 },
             })),
             DatabaseToken::Insert => Some(Self::Insert(InsertExpr {
-                table: todo!(),
-                columns: todo!(),
-                values: todo!(),
-            }))
+                table: {
+                    token_reader.advance(1);
+                    if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
+                        name
+                    } else {
+                        unimplemented!()
+                    }
+                },
+                columns: {
+                    let mut columns = Vec::new();
+                    token_reader.advance(1);
+                    while let [ DatabaseToken::Identifier(column_name) ] = token_reader.remaining_num(1) {
+                        columns.push(*column_name);   
+                    }
+                    token_reader.advance(1);
+                    columns
+                },
+                values: {
+                    let values = Vec::new();
+                    values
+                },
+            })),
             _ => None
         }
     }

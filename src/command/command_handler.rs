@@ -57,17 +57,9 @@ impl CommandHandler {
                                         if column=="*" {
                                             break;
                                         }
-
-                                        if column == "id" {
-                                            for data in vec!["0", "1", "2", "3"] /*table.get_all_data_from_column(column)*/ {
-                                                table_response_writer.add_data(column, data);
-                                            }
-                                        }
-
-                                        if column == "name" {
-                                            for data in vec!["bob", "bib", "bip", "pip"] /*table.get_all_data_from_column(column)*/ {
-                                                table_response_writer.add_data(column, data);
-                                            }
+                                    
+                                        for data in table.get_all_data_from_column(column) {
+                                            table_response_writer.add_data(column, data);
                                         }
                                         
                                     }
@@ -148,6 +140,9 @@ impl CommandHandler {
                         }
                     }
                 }
+                Statement::Insert(insert_expr) => {
+                    
+                },
             }
         }
     }
