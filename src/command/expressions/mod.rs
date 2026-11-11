@@ -7,3 +7,4 @@ pub mod drop;
 pub mod use_;
 pub mod table;
 pub mod select;
+pub mod insert;

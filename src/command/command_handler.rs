@@ -93,9 +93,7 @@ impl CommandHandler {
                         rw.add_command_response(CommandResponse::Authorised);
                     }
                     if let Some(table) = &create.table_expr && let Some(current_database_name) = current_database {
-                        println!("1");
                         if let Some(database) = database_manager.get_database_mut(current_database_name) {
-                            println!("2 {}", table.name);
                             database.table_names.insert(table.name.to_string(), Table::new(table.name, table.columns.clone()));
                         }
                     }

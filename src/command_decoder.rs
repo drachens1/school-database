@@ -23,7 +23,6 @@ impl CommandDecoder {
             return Err("Commands is empty nothing to turn into a command".to_string());
         }
         if let Some(statement) = Statement::from_token(cmd_tokens) {
-            println!("Found statement {:?}", statement);
             return Ok(statement)
         }
         Err(format!("No statement found, found {:?} instead", cmd_tokens))

@@ -4,6 +4,7 @@ use crate::command::expressions::delete::{DUserExpr, DeleteExpr};
 use crate::command::expressions::disable::DisableExpr;
 use crate::command::expressions::drop::DropExpr;
 use crate::command::expressions::enable::EnableExpr;
+use crate::command::expressions::insert::InsertExpr;
 use crate::command::expressions::select::{ColumnsReturnExpr, SelectExpr};
 use crate::command::expressions::table::{ColumnTypeExpr, TableExpr};
 use crate::command::expressions::use_::UseExpr;
@@ -20,12 +21,12 @@ pub enum Statement<'command> {
     Drop(DropExpr<'command>),
     Use(UseExpr<'command>),
     Select(SelectExpr<'command>),
+    Insert(InsertExpr<'command>),
 }
 
 impl<'command> Statement<'command> {
     pub fn from_token(cmd_tokens: &'command Vec<DatabaseToken<'command>>) -> Option<Self> {
         let mut token_reader = DatabaseTokenReader::new(cmd_tokens);
-        println!("{:?}", token_reader.cmd_tokens());
         let database_token = token_reader.next();
         match database_token.unwrap() {
             DatabaseToken::Ping => Some(Self::Ping),
@@ -192,10 +193,14 @@ impl<'command> Statement<'command> {
                 },
                 table: if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
                     name
-                } else {
-                    unimplemented!()
+|\                    unimplemented!()
                 },
             })),
+            DatabaseToken::Insert => Some(Self::Insert(InsertExpr {
+                table: todo!(),
+                columns: todo!(),
+                values: todo!(),
+            }))
             _ => None
         }
     }
