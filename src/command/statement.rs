@@ -4,7 +4,7 @@ use crate::command::expressions::delete::{DUserExpr, DeleteExpr};
 use crate::command::expressions::disable::DisableExpr;
 use crate::command::expressions::drop::DropExpr;
 use crate::command::expressions::enable::EnableExpr;
-use crate::command::expressions::insert::InsertExpr;
+use crate::command::expressions::insert::{InsertExpr};
 use crate::command::expressions::select::{ColumnsReturnExpr, SelectExpr};
 use crate::command::expressions::table::{ColumnTypeExpr, TableExpr};
 use crate::command::expressions::use_::UseExpr;
@@ -216,7 +216,16 @@ impl<'command> Statement<'command> {
                     columns
                 },
                 values: {
-                    let values = Vec::new();
+                    token_reader.advance(1);
+                    let mut values = Vec::new();
+                    while let [DatabaseToken::Bracket ] = token_reader.remaining_num(1) {
+                        token_reader.advance(1);
+                        while [ DatabaseToken::Bracket ] != token_reader.remaining_num(1) 
+                        && let [ DatabaseToken::Str(data) ] = token_reader.remaining_num(1) {
+                            values.push(*data);
+                        }
+                    }
+
                     values
                 },
             })),

@@ -16,7 +16,7 @@ use crate::data_types::types::xml::XmlDataType;
 use crate::data_types::types::yaml::YamlDataType;
 use crate::data_types::{data_type::DataType, types::{bytea::Bytea, json::JsonDataType}};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum DataTypeEnum {
     Bigint,
     Boolean,

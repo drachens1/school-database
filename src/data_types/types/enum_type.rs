@@ -36,7 +36,7 @@ impl DataType for EnumDataType {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct EnumRepresentation {
     pub options: Vec<String>,
 }
