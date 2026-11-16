@@ -17,4 +17,12 @@ impl DataType for JsonDataType {
     fn fixed_size(&self) -> usize {
         0
     }
+    
+    fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+        Ok(())
+    }
+    
+    fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
+        Ok(())
+    }
 }
