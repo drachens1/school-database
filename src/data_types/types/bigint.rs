@@ -20,6 +20,7 @@ impl DataType for BigIntDataType {
     }
     
     fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+        
         Ok(())
     }
     
