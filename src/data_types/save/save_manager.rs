@@ -1,20 +1,14 @@
 
 pub struct SaveManager {
-<<<<<<< HEAD
-    data: Vec<u8>
+    pub data: Vec<u8>,
+    pub current_location: usize,
 }
 
 impl SaveManager {
     pub fn new() -> Self {
         Self {
-
+            data: vec![],
+            current_location: 0
         }
     }
 }
-
-
-=======
-    pub(crate) current_location: usize,
-    pub(crate) data: Vec<u8>,
-}
->>>>>>> 6c8e3490ef7dd3cb1ba71eca7c4cb18f570c0a0b
