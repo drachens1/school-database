@@ -7,6 +7,7 @@ use crate::command::expressions::enable::EnableExpr;
 use crate::command::expressions::insert::{InsertExpr};
 use crate::command::expressions::select::{ColumnsReturnExpr, SelectExpr};
 use crate::command::expressions::table::{ColumnTypeExpr, TableExpr};
+use crate::command::expressions::update::UpdateExpr;
 use crate::command::expressions::use_::UseExpr;
 use crate::command::{database_enum::DatabaseToken, database_token_reader::DatabaseTokenReader, expressions::create::{CreateExpr, UserExpr}};
 
@@ -22,6 +23,7 @@ pub enum Statement<'command> {
     Use(UseExpr<'command>),
     Select(SelectExpr<'command>),
     Insert(InsertExpr<'command>),
+    Update(UpdateExpr<'command>),
 }
 
 impl<'command> Statement<'command> {
@@ -197,7 +199,9 @@ impl<'command> Statement<'command> {
                     unimplemented!()
                 },
             })),
-            DatabaseToken::Insert => Some(Self::Insert(InsertExpr {
+            DatabaseToken::Insert => Some(Self::Insert({
+                let mut width = 0;
+                let insert = InsertExpr {
                 table: {
                     token_reader.advance(1);
                     if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
@@ -218,16 +222,31 @@ impl<'command> Statement<'command> {
                 values: {
                     token_reader.advance(1);
                     let mut values = Vec::new();
+                    let mut done = false;
                     while let [DatabaseToken::Bracket ] = token_reader.remaining_num(1) {
                         token_reader.advance(1);
                         while [ DatabaseToken::Bracket ] != token_reader.remaining_num(1) 
                         && let [ DatabaseToken::Str(data) ] = token_reader.remaining_num(1) {
                             values.push(*data);
+                            if !done {
+                                width+=1
+                            }
                         }
+                        done = true
                     }
 
                     values
                 },
+                width,
+            };
+            insert})),
+            DatabaseToken::Update => Some(Self::Update(UpdateExpr {
+                table: if let [ DatabaseToken::Identifier(name) ] = token_reader.remaining_num(1) {
+                    name 
+                } else {
+                    unimplemented!()
+                },
+                updates: vec![],
             })),
             _ => None
         }

@@ -70,4 +70,10 @@ impl Table {
     pub fn get_column_mut(&mut self, column_name: &str) -> Option<&mut Column> {
         self.columns.get_mut(column_name)
     }
+
+    pub fn insert_row(&mut self, row: &[&str]) {
+        for data in row {
+            
+        }
+    }
 }

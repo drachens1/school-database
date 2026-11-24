@@ -1,3 +1,4 @@
+use tokio::select;
 use rustc_hash::FxHashMap;
 use school_database_common::command_response::CommandResponse;
 
@@ -141,6 +142,27 @@ impl CommandHandler {
                     }
                 }
                 Statement::Insert(insert_expr) => {
+                    if let Some(database_s) = current_database {
+                        if let Some(database) = database_manager.get_database_mut(database_s) {
+                            if let Some(table) = database.get_table_mut(insert_expr.table) {
+                                let len = insert_expr.columns.len();
+                                let rows = insert_expr.values.len() / insert_expr.width;
+                                if insert_expr.columns.is_empty() {
+                                    if len == table.columns.len() {
+                                        for row in 0..rows {
+                                            let data = &insert_expr.values[len*row..(len+1)*row];
+
+                                            
+                                        }
+                                    }
+                                } else {
+
+                                }
+                            }
+                        }
+                    }
+                },
+                Statement::Update(update_expr) => {
                     
                 },
             }

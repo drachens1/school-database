@@ -13,6 +13,8 @@ pub enum DatabaseToken<'command> {
     Select,
     From,
     Bracket,
+    Update,
+    Set,
 
     Values,
     Insert,
@@ -61,7 +63,8 @@ impl<'command> DatabaseToken<'command> {
             text if text.eq_ignore_ascii_case("Into") => Self::Into,
             text if text.eq_ignore_ascii_case("Values") => Self::Values,
             text if text.eq_ignore_ascii_case("(") || text.eq_ignore_ascii_case(")") || text.eq_ignore_ascii_case("),") => Self::Bracket,
-
+            text if text.eq_ignore_ascii_case("Update") => Self::Update,
+            text if text.eq_ignore_ascii_case("Set") => Self::Set,
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
                     DatabaseToken::Char(text.chars().next().unwrap())
