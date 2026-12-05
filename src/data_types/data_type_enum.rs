@@ -5,6 +5,7 @@ use crate::data_types::types::double::DoubleDataType;
 use crate::data_types::types::enum_type::{EnumDataType, EnumRepresentation};
 use crate::data_types::types::inet::InetDataType;
 use crate::data_types::types::int::IntDataType;
+use crate::data_types::types::jsonb::JsonbDataType;
 use crate::data_types::types::money::MoneyDataType;
 use crate::data_types::types::smallint::SmallIntDataType;
 use crate::data_types::types::text::TextDataType;
@@ -14,7 +15,7 @@ use crate::data_types::types::unsignedinteger::UIntDataType;
 use crate::data_types::types::uuid::UuidDataType;
 use crate::data_types::types::xml::XmlDataType;
 use crate::data_types::types::yaml::YamlDataType;
-use crate::data_types::{data_type::DataType, types::{bytea::Bytea, json::JsonDataType}};
+use crate::data_types::{types::{bytea::Bytea, json::JsonDataType}};
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum DataTypeEnum {
@@ -40,30 +41,6 @@ pub enum DataTypeEnum {
 }
 
 impl DataTypeEnum {
-    pub fn to_data_type(self) -> Box<dyn DataType + Send + Sync> {
-        match self {
-            DataTypeEnum::Bigint => BigIntDataType.as_data_type(),
-            DataTypeEnum::Boolean => BooleanDataType.as_data_type(),
-            DataTypeEnum::Bytea => Bytea.as_data_type(),
-            DataTypeEnum::Decimal => DecimalDataType.as_data_type(),
-            DataTypeEnum::Double => DoubleDataType.as_data_type(),
-            DataTypeEnum::EnumType(enum_representation) => EnumDataType { options: enum_representation.options }.as_data_type(),
-            DataTypeEnum::Inet => InetDataType.as_data_type(),
-            DataTypeEnum::Int => IntDataType.as_data_type(),
-            DataTypeEnum::Json => JsonDataType.as_data_type(),
-            DataTypeEnum::Jsonb => todo!(),
-            DataTypeEnum::Money => MoneyDataType.as_data_type(),
-            DataTypeEnum::Smallint => SmallIntDataType.as_data_type(),
-            DataTypeEnum::Text => TextDataType.as_data_type(),
-            DataTypeEnum::Time => TimeDataType.as_data_type(),
-            DataTypeEnum::Timestamp => TimeStampDataType.as_data_type(),
-            DataTypeEnum::Unsignedinteger => UIntDataType.as_data_type(),
-            DataTypeEnum::Uuid => UuidDataType.as_data_type(),
-            DataTypeEnum::Xml => XmlDataType.as_data_type(),
-            DataTypeEnum::Yaml => YamlDataType.as_data_type(),
-        }
-    }
-
     pub fn parse_entry_token(text: &str) -> Option<Self> {
         match text {
             text if text.eq_ignore_ascii_case("bigint") => Some(Self::Bigint),
@@ -95,6 +72,139 @@ impl DataTypeEnum {
                     None
                 }
             }
+        }
+    }
+    
+pub fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String>
+    where
+        Self: Sized,
+    {
+        match self {
+            DataTypeEnum::Bigint => BigIntDataType::parse_from(text, bytes),
+            DataTypeEnum::Boolean => BooleanDataType::parse_from(text, bytes),
+            DataTypeEnum::Bytea => Bytea::parse_from(text, bytes),
+            DataTypeEnum::Decimal => DecimalDataType::parse_from(text, bytes),
+            DataTypeEnum::Double => DoubleDataType::parse_from(text, bytes),
+            DataTypeEnum::EnumType(enum_representation) => {
+                EnumDataType::parse_from(&enum_representation.options, text, bytes)
+            }
+            DataTypeEnum::Inet => InetDataType::parse_from(text, bytes),
+            DataTypeEnum::Int => IntDataType::parse_from(text, bytes),
+            DataTypeEnum::Json => JsonDataType::parse_from(text, bytes),
+            DataTypeEnum::Jsonb => JsonbDataType::parse_from(text, bytes),
+            DataTypeEnum::Money => MoneyDataType::parse_from(text, bytes),
+            DataTypeEnum::Smallint => SmallIntDataType::parse_from(text, bytes),
+            DataTypeEnum::Text => TextDataType::parse_from(text, bytes),
+            DataTypeEnum::Time => TimeDataType::parse_from(text, bytes),
+            DataTypeEnum::Timestamp => TimeStampDataType::parse_from(text, bytes),
+            DataTypeEnum::Unsignedinteger => UIntDataType::parse_from(text, bytes),
+            DataTypeEnum::Uuid => UuidDataType::parse_from(text, bytes),
+            DataTypeEnum::Xml => XmlDataType::parse_from(text, bytes),
+            DataTypeEnum::Yaml => YamlDataType::parse_from(text, bytes),
+        }
+    }
+
+    pub fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+        match self {
+            DataTypeEnum::Bigint => BigIntDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Boolean => BooleanDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Bytea => Bytea::add_to(raw_bytes, s),
+            DataTypeEnum::Decimal => DecimalDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Double => DoubleDataType::add_to(raw_bytes, s),
+            DataTypeEnum::EnumType(enum_representation) => {
+                EnumDataType::add_to(&enum_representation.options, raw_bytes, s)
+            }
+            DataTypeEnum::Inet => InetDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Int => IntDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Json => JsonDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Jsonb => JsonbDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Money => MoneyDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Smallint => SmallIntDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Text => TextDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Time => TimeDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Timestamp => TimeStampDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Unsignedinteger => UIntDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Uuid => UuidDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Xml => XmlDataType::add_to(raw_bytes, s),
+            DataTypeEnum::Yaml => YamlDataType::add_to(raw_bytes, s),
+        }
+    }
+
+    pub fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+        match self {
+            DataTypeEnum::Bigint => BigIntDataType::save_to(data, output),
+            DataTypeEnum::Boolean => BooleanDataType::save_to(data, output),
+            DataTypeEnum::Bytea => Bytea::save_to(data, output),
+            DataTypeEnum::Decimal => DecimalDataType::save_to(data, output),
+            DataTypeEnum::Double => DoubleDataType::save_to(data, output),
+            DataTypeEnum::EnumType(enum_representation) => {
+                EnumDataType::save_to(&enum_representation.options, data, output)
+            }
+            DataTypeEnum::Inet => InetDataType::save_to(data, output),
+            DataTypeEnum::Int => IntDataType::save_to(data, output),
+            DataTypeEnum::Json => JsonDataType::save_to(data, output),
+            DataTypeEnum::Jsonb => JsonbDataType::save_to(data, output),
+            DataTypeEnum::Money => MoneyDataType::save_to(data, output),
+            DataTypeEnum::Smallint => SmallIntDataType::save_to(data, output),
+            DataTypeEnum::Text => TextDataType::save_to(data, output),
+            DataTypeEnum::Time => TimeDataType::save_to(data, output),
+            DataTypeEnum::Timestamp => TimeStampDataType::save_to(data, output),
+            DataTypeEnum::Unsignedinteger => UIntDataType::save_to(data, output),
+            DataTypeEnum::Uuid => UuidDataType::save_to(data, output),
+            DataTypeEnum::Xml => XmlDataType::save_to(data, output),
+            DataTypeEnum::Yaml => YamlDataType::save_to(data, output),
+        }
+    }
+
+    pub fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
+        match self {
+            DataTypeEnum::Bigint => BigIntDataType::load_from(input, data),
+            DataTypeEnum::Boolean => BooleanDataType::load_from(input, data),
+            DataTypeEnum::Bytea => Bytea::load_from(input, data),
+            DataTypeEnum::Decimal => DecimalDataType::load_from(input, data),
+            DataTypeEnum::Double => DoubleDataType::load_from(input, data),
+            DataTypeEnum::EnumType(enum_representation) => {
+                EnumDataType::load_from(&enum_representation.options, input, data)
+            }
+            DataTypeEnum::Inet => InetDataType::load_from(input, data),
+            DataTypeEnum::Int => IntDataType::load_from(input, data),
+            DataTypeEnum::Json => JsonDataType::load_from(input, data),
+            DataTypeEnum::Jsonb => JsonbDataType::load_from(input, data),
+            DataTypeEnum::Money => MoneyDataType::load_from(input, data),
+            DataTypeEnum::Smallint => SmallIntDataType::load_from(input, data),
+            DataTypeEnum::Text => TextDataType::load_from(input, data),
+            DataTypeEnum::Time => TimeDataType::load_from(input, data),
+            DataTypeEnum::Timestamp => TimeStampDataType::load_from(input, data),
+            DataTypeEnum::Unsignedinteger => UIntDataType::load_from(input, data),
+            DataTypeEnum::Uuid => UuidDataType::load_from(input, data),
+            DataTypeEnum::Xml => XmlDataType::load_from(input, data),
+            DataTypeEnum::Yaml => YamlDataType::load_from(input, data),
+        }
+    }
+
+    pub fn fixed_size(&self) -> usize {
+        match self {
+            DataTypeEnum::Bigint => BigIntDataType::fixed_size(),
+            DataTypeEnum::Boolean => BooleanDataType::fixed_size(),
+            DataTypeEnum::Bytea => Bytea::fixed_size(),
+            DataTypeEnum::Decimal => DecimalDataType::fixed_size(),
+            DataTypeEnum::Double => DoubleDataType::fixed_size(),
+            DataTypeEnum::EnumType(enum_representation) => {
+                EnumDataType::fixed_size(&enum_representation.options)
+            }
+            DataTypeEnum::Inet => InetDataType::fixed_size(),
+            DataTypeEnum::Int => IntDataType::fixed_size(),
+            DataTypeEnum::Json => JsonDataType::fixed_size(),
+            DataTypeEnum::Jsonb => JsonbDataType::fixed_size(),
+            DataTypeEnum::Money => MoneyDataType::fixed_size(),
+            DataTypeEnum::Smallint => SmallIntDataType::fixed_size(),
+            DataTypeEnum::Text => TextDataType::fixed_size(),
+            DataTypeEnum::Time => TimeDataType::fixed_size(),
+            DataTypeEnum::Timestamp => TimeStampDataType::fixed_size(),
+            DataTypeEnum::Unsignedinteger => UIntDataType::fixed_size(),
+            DataTypeEnum::Uuid => UuidDataType::fixed_size(),
+            DataTypeEnum::Xml => XmlDataType::fixed_size(),
+            DataTypeEnum::Yaml => YamlDataType::fixed_size(),
         }
     }
 }

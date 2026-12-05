@@ -151,8 +151,11 @@ impl CommandHandler {
                                     if len == table.columns.len() {
                                         for row in 0..rows {
                                             let data = &insert_expr.values[len*row..(len+1)*row];
-
-                                            
+                                            for (i, column) in table.columns.iter().enumerate() {
+                                                let mut out_bytes = vec![];
+                                                let encoded = column.data_type.parse_from(data[i], &mut out_bytes);
+                                                
+                                            }
                                         }
                                     }
                                 } else {
