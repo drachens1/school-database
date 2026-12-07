@@ -4,7 +4,8 @@ use crate::{command::{expressions::table::ColumnTypeExpr}, tables::{column::Colu
 
 pub struct Table {
     pub name: String,
-    pub columns: FxHashMap<String, Column>,
+    pub column_names: FxHashMap<String, usize>,
+    pub columns: Vec<Column>,
     pub row_size: usize,
     pub fixed_data: Vec<u8>, 
     pub row_num: usize,
@@ -15,9 +16,9 @@ impl Table {
     pub fn new(name: &str, columns_type: Vec<ColumnTypeExpr>) -> Self {
         let mut row_size = 0;
 
-        let columns: FxHashMap<String ,Column> = columns_type.iter()
+        let columns: Vec<Column> = columns_type.iter()
             .map(|column_type| {
-                let data_type = column_type.data_type.clone().to_data_type();
+                let data_type = column_type.data_type.clone();
                 let relative_offset = row_size;
                 let mut relative_end = relative_offset;
                 let size = data_type.fixed_size();
@@ -29,18 +30,24 @@ impl Table {
                     size
                 };
                 let column_name = column_type.name.to_string();
-                (column_name.clone(), Column {
+                Column {
                     name: column_name,
                     relative_offset,
                     relative_end,
                     data_type,
-                })
+                }
             })
             .collect();
+
+        let mut column_names = FxHashMap::default();
+        for (i, column) in columns.iter().enumerate() {
+            column_names.insert(column.name.clone(), i);
+        }
 
         Self {
             name: name.to_string(),
             columns,
+            column_names,
             row_size,
             fixed_data: vec![],
             tiers: create_default_tiers(),
@@ -64,11 +71,19 @@ impl Table {
     }
 
     pub fn get_column(&self, column_name: &str) -> Option<&Column> {
-        self.columns.get(column_name)
+        if let Some(i) = self.column_names.get(column_name) && let Some(column) = self.columns.get(*i) {
+            Some(column)
+        } else {
+            None
+        }
     }
 
     pub fn get_column_mut(&mut self, column_name: &str) -> Option<&mut Column> {
-        self.columns.get_mut(column_name)
+        if let Some(i) = self.column_names.get(column_name) && let Some(column) = self.columns.get_mut(*i) {
+            Some(column)
+        } else {
+            None
+        }
     }
 
     pub fn insert_row(&mut self, row: &[&str]) {

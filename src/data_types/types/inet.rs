@@ -1,9 +1,8 @@
-use crate::data_types::data_type::DataType;
 
 #[derive(Clone)]
 pub struct InetDataType;
-impl DataType for InetDataType {
-    fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
+impl InetDataType {
+    pub fn parse_from(text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
         todo!("add actual support for ipv6");
         let numbers = text.split(".");
         let count = numbers.clone().count();
@@ -23,7 +22,7 @@ impl DataType for InetDataType {
         Ok(())
     }
 
-    fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+    pub fn add_to(raw_bytes: &[u8], s: &mut String) {
         let first = raw_bytes[0];
         let second = raw_bytes[1];
         let third = raw_bytes[2];
@@ -38,15 +37,15 @@ impl DataType for InetDataType {
         }
     }
     
-    fn fixed_size(&self) -> usize {
+    pub fn fixed_size() -> usize {
         6
     }
     
-    fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+    pub fn save_to(data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
     
-    fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
+    pub fn load_from(input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
 }

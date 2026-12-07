@@ -1,9 +1,8 @@
-use crate::data_types::data_type::DataType;
 
 #[derive(Clone)]
 pub struct TimeStampDataType;
-impl DataType for TimeStampDataType {
-    fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
+impl TimeStampDataType {
+    pub fn parse_from(text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
         let mut split_type = text.splitn(2, " ");
 
         if let Some(date) = split_type.next() {
@@ -41,7 +40,7 @@ impl DataType for TimeStampDataType {
         Ok(())
     }
 
-    fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+    pub fn add_to(raw_bytes: &[u8], s: &mut String) {
         let year = u16::from_le_bytes([raw_bytes[0], raw_bytes[1]]);
         let month = raw_bytes[2];
         let day = raw_bytes[3];
@@ -53,15 +52,15 @@ impl DataType for TimeStampDataType {
 
     }
     
-    fn fixed_size(&self) -> usize {
+    pub fn fixed_size() -> usize {
         7
     }
     
-    fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+    pub fn save_to(data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
     
-    fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
+    pub fn load_from(input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
 }

@@ -1,10 +1,9 @@
-use crate::data_types::data_type::DataType;
 use crate::data_types::hex_helper::{bytes_to_hex_quad, parse_hex_quad_bytes};
 
 #[derive(Clone)]
 pub struct UuidDataType;
-impl DataType for UuidDataType {
-    fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
+impl UuidDataType {
+    pub fn parse_from(text: &str, bytes: &mut Vec<u8>) -> Result<(), String> {
         let uuid_str = text.replace("-", "");
 
         let uuid_bytes = uuid_str.as_bytes();
@@ -18,7 +17,7 @@ impl DataType for UuidDataType {
         Ok(())
     }
 
-    fn add_to(&self, raw_bytes: &[u8], s: &mut String) {
+    pub fn add_to(raw_bytes: &[u8], s: &mut String) {
         for (i, &byte) in raw_bytes.iter().enumerate() {
             let [left, right] = bytes_to_hex_quad(byte);
             if i == 3 || i == 5 || i == 7 || i == 9 {
@@ -29,15 +28,15 @@ impl DataType for UuidDataType {
         }
     }
     
-    fn fixed_size(&self) -> usize {
+    pub fn fixed_size() -> usize {
         16
     }
     
-    fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
+    pub fn save_to(data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
     
-    fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
+    pub fn load_from(input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {
         Ok(())
     }
 }
