@@ -1,35 +1,38 @@
-pub fn quick_sort(input: &mut [&str], out: &mut [usize])  {
-    if input.len()<=2 {
-        return
+
+pub fn quick_sort(input: &mut [&str], out: &mut [usize], min: usize, max: usize, mut swaps: usize) -> usize {
+    if min >= max {
+        return swaps
     }
 
-    let (p, mut swaps) = seperate(input, 0, input.len()-1, 0);
-    (_, swaps) = seperate(input, 0, p, swaps);
-    (_, swaps) = seperate(input, p, input.len()-1, swaps);
-    println!("{:?}", swaps);
+    let (p, next_swaps) = separate(input, min, max, swaps);
+    swaps = next_swaps;
+    swaps = quick_sort(input, out, min, p, swaps);
+    swaps = quick_sort(input, out, p+1, max, swaps);
+    
+    swaps
 }
 
-fn seperate(input: &mut [&str], low: usize, high: usize, mut swaps: usize) -> (usize, usize) {
+fn separate(input: &mut [&str], low: usize, high: usize, mut swaps: usize) -> (usize, usize) {
     let pivot = input[low];
     let mut left = low;
     let mut right = high;
 
     loop {
-        if input[left] < pivot {
+        while input[left] < pivot {
             left+=1
         }
 
-        if input[right] > pivot {
+        while input[right] > pivot {
             right-=1
         }
 
-        if left == right {
+        if left >= right {
             return (right, swaps)
         }
 
-        let temp = input[left];
-        input[left] = input[right];
-        input[right] = temp;
+        input.swap(left, right);
+        left+=1;
+        right-=1;
         swaps+=1;
     }
 }
@@ -42,13 +45,13 @@ mod test {
 
     #[test]
     fn quick_test() {
-        let mut array = vec![
-            
-        ];
+        let mut array = vec![];
         jumble(&mut array);
         let t = Instant::now();
-        quick_sort(&mut array, &mut []);
-        println!("Took {:?}, Sorted: {}, array: {}", t.elapsed(), is_sorted(&mut array), array.len());
+        let max = array.len()-1;
+        let swaps = quick_sort(&mut array, &mut [], 0, max, 0);
+        println!("S {}", swaps);
+        println!("Took {:?}, Sorted: {:?}, array: {:?}", t.elapsed(), is_sorted(&mut array), array.len());
     }
     
     fn jumble(array: &mut [&str]) {
@@ -56,15 +59,14 @@ mod test {
         array.shuffle(&mut rng);
     }
 
-    fn is_sorted(array: &mut [&str]) -> bool {
+    fn is_sorted(array: &mut [&str]) -> (bool, usize) {
         for i in 0..array.len()-1 {
             let a = array[i];
             let b = array[i+1];
             if a > b {
-                return false
+                return (false, i)
             }
         }
-        true
+        (true, 0)
     }
 }
-
