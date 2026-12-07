@@ -13,6 +13,9 @@ rustc-hash = { version = "2.1.0" }
 chrono = { version = "0.4.45" }
 directories = { version = "6.0" }
 
+[dev-dependencies]
+rand = "0.10.4"
+
 [profile.dev]
 opt-level = 0
 debug = true
