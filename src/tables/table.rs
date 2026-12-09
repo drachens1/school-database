@@ -1,5 +1,4 @@
 use rustc_hash::FxHashMap;
-
 use crate::{command::{expressions::table::ColumnTypeExpr}, tables::{column::Column, tier::{Tier, create_default_tiers}}};
 
 pub struct Table {

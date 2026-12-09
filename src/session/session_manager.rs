@@ -14,6 +14,10 @@ impl SessionManager {
     pub fn add_session(&mut self, session: SessionThread) {
         self.sessions.push(session);
     }
+    
+    pub fn sessions(&self) -> &Vec<SessionThread> {
+        &self.sessions
+    }
 }
 
 pub struct SessionThread {

@@ -6,6 +6,7 @@ pub mod data_types;
 pub mod tables;
 pub mod logging;
 pub mod helper;
+pub mod resources;
 
 use rustls_pemfile::{certs, private_key};
 use std::error::Error;
@@ -80,8 +81,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
                         let local_database_manager = database_manager.clone();
                         let local_session_manager = session_manager.clone();
                         let local_logger = logger.clone();
+                        let mut session = Session::new(local_logger);
                         let session_thread = tokio::spawn(async move {
-                            let mut session = Session::new(local_logger);
                             session.handle_client(tls_socket, local_account_manager, local_database_manager).await;
                         });
 
