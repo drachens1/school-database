@@ -145,23 +145,7 @@ impl CommandHandler {
                     if let Some(database_s) = current_database {
                         if let Some(database) = database_manager.get_database_mut(database_s) {
                             if let Some(table) = database.get_table_mut(insert_expr.table) {
-                                let len = insert_expr.columns.len();
-                                let rows = insert_expr.values.len() / insert_expr.width;
-                                if insert_expr.columns.is_empty() {
-                                    if len == table.columns.len() {
-                                        for row in 0..rows {
-                                            let data = &insert_expr.values[len*row..(len+1)*row];
-                                            for (i, column) in table.columns.iter().enumerate() {
-                                                let mut out_bytes = vec![];
-                                                let encoded = column.data_type.parse_from(data[i], &mut out_bytes).unwrap();
-                                                
-
-                                            }
-                                        }
-                                    }
-                                } else {
-
-                                }
+                                table.insert_rows(insert_expr);
                             }
                         }
                     }
