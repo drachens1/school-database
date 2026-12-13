@@ -12,4 +12,5 @@ pub struct ColumnTypeExpr<'command> {
     pub data_type: DataTypeEnum,
     pub primary_key: bool,
     pub not_null: bool,
+    pub default_value: Option<&'command str>
 }

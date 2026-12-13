@@ -90,6 +90,7 @@ impl<'command> Statement<'command> {
                                     data_type: data_type.clone(),
                                     primary_key,
                                     not_null,
+                                    default_value: None,
                                 })
                             };
                             columns
@@ -247,6 +248,7 @@ impl<'command> Statement<'command> {
                     unimplemented!()
                 },
                 updates: vec![],
+                where_expr: todo!(),
             })),
             _ => None
         }

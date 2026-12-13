@@ -9,3 +9,4 @@ pub mod table;
 pub mod select;
 pub mod insert;
 pub mod update;
+pub mod where_;

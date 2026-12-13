@@ -1,3 +1,4 @@
+use crate::command::expressions::where_::LogicalOperators;
 use crate::data_types::data_type_enum::DataTypeEnum;
 
 #[derive(Debug, PartialEq, Clone)]
@@ -15,6 +16,11 @@ pub enum DatabaseToken<'command> {
     Bracket,
     Update,
     Set,
+    Where,
+
+    Like,
+    Between,
+    In,
 
     Values,
     Insert,
@@ -28,6 +34,8 @@ pub enum DatabaseToken<'command> {
     Not,
     Null,
     Primary,
+
+    Logical(LogicalOperators),
 
     DataType(DataTypeEnum),
 
@@ -62,9 +70,13 @@ impl<'command> DatabaseToken<'command> {
             text if text.eq_ignore_ascii_case("Insert") => Self::Insert,
             text if text.eq_ignore_ascii_case("Into") => Self::Into,
             text if text.eq_ignore_ascii_case("Values") => Self::Values,
-            text if text.eq_ignore_ascii_case("(") || text.eq_ignore_ascii_case(")") || text.eq_ignore_ascii_case("),") => Self::Bracket,
+            text if text.eq_ignore_ascii_case("Where") => Self::Where,
             text if text.eq_ignore_ascii_case("Update") => Self::Update,
             text if text.eq_ignore_ascii_case("Set") => Self::Set,
+            text if text.eq_ignore_ascii_case("Like") => Self::Like,
+            text if text.eq_ignore_ascii_case("In") => Self::In,
+            text if text.eq_ignore_ascii_case("Between") => Self::Between,
+            text if text.eq_ignore_ascii_case("(") || text.eq_ignore_ascii_case(")") || text.eq_ignore_ascii_case("),") => Self::Bracket,
             text if (text.starts_with('\'') || text.starts_with('\"')) && (text.ends_with('\"') || text.ends_with('\'')) => {
                 if text.len() == 1 {
                     DatabaseToken::Char(text.chars().next().unwrap())
@@ -77,7 +89,14 @@ impl<'command> DatabaseToken<'command> {
                 DatabaseToken::DataType(data_type),
 
             text => {
-                DatabaseToken::Identifier(text.trim_matches(','))
+                match text {
+                    "=" => DatabaseToken::Logical(LogicalOperators::Equal),
+                    "<" => DatabaseToken::Logical(LogicalOperators::LessThan),
+                    "<=" | "=<" => DatabaseToken::Logical(LogicalOperators::LessThanOrEqual),
+                    ">" => DatabaseToken::Logical(LogicalOperators::GreaterThan),
+                    ">=" | "=>" => DatabaseToken::Logical(LogicalOperators::GreaterThanOrEqual),
+                    _ => DatabaseToken::Identifier(text.trim_matches(','))
+                }
             }
         })
     }

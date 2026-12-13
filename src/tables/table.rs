@@ -1,4 +1,4 @@
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use crate::{command::expressions::{insert::InsertExpr, table::ColumnTypeExpr}, tables::{column::Column, table_helpers::TablePointer, tier::{Tier, create_default_tiers}}};
 
 pub struct Table {
@@ -89,33 +89,41 @@ impl Table {
         let len = insert_expr.columns.len();
         let rows = insert_expr.values.len() / insert_expr.width;
         if insert_expr.columns.is_empty() {
-            if len == self.columns.len() {
-                for row in 0..rows {
-                    let data = &insert_expr.values[len*row..(len+1)*row];
-                    let mut new_row = Vec::new();
-                    for (i, column) in self.columns.iter().enumerate() {
-                        let mut out_bytes = vec![];
-                        column.data_type.parse_from(data[i], &mut out_bytes).unwrap();
-                        
-                        if column.data_type.fixed_size() == 0 {
-                            for tier in self.tiers.iter_mut() {
-                                if out_bytes.len() < tier.data_size {
-                                    out_bytes.resize(tier.data_size, 0);
-                                    new_row.extend(TablePointer::new(i as u32, (tier.data.len() / tier.data_size) as u32 ).to_u8());
-                                    tier.data.extend(out_bytes);
-                                    break;
-                                }
-                            }
-                        } else {
-                            new_row.extend(out_bytes);
-                        }
-                    }
-
-                    self.fixed_data.extend(new_row);
-                }
+            let mut table = FxHashSet::default();
+            for column in insert_expr.columns.iter() {
+                table.insert(self.column_names.get(*column).unwrap());
             }
-        } else {
+            for row in 0..rows {
+                let data = &insert_expr.values[len*row..(len+1)*row];
+                let mut new_row = Vec::new();
+                for (i, column) in self.columns.iter().enumerate() {
+                    if !table.contains(&i) {
+                        if column.data_type.fixed_size() == 0{
+                            new_row.extend_from_slice(&[0,0,0,0]);
+                        } else {
+                            new_row.extend(&vec![0; column.data_type.fixed_size()]);
+                        }
+                        continue;
+                    }
+                    let mut out_bytes = vec![];
+                    column.data_type.parse_from(data[i], &mut out_bytes).unwrap();
+                    
+                    if column.data_type.fixed_size() == 0 {
+                        for tier in self.tiers.iter_mut() {
+                            if out_bytes.len() < tier.data_size {
+                                out_bytes.resize(tier.data_size, 0);
+                                new_row.extend(TablePointer::new(i as u32, (tier.data.len() / tier.data_size) as u32 ).to_u8());
+                                tier.data.extend(out_bytes);
+                                break;
+                            }
+                        }
+                    } else {
+                        new_row.extend(out_bytes);
+                    }
+                }
 
+                self.fixed_data.extend(new_row);
+            }
         }
     }
 }
