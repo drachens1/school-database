@@ -1,3 +1,4 @@
+use crate::data_types::save::save_manager::SaveManager;
 use crate::data_types::types::bigint::BigIntDataType;
 use crate::data_types::types::boolean::BooleanDataType;
 use crate::data_types::types::decimal::DecimalDataType;
@@ -130,30 +131,8 @@ pub fn parse_from(&self, text: &str, bytes: &mut Vec<u8>) -> Result<(), String>
         }
     }
 
-    pub fn save_to(&self, data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
-        match self {
-            DataTypeEnum::Bigint => BigIntDataType::save_to(data, output),
-            DataTypeEnum::Boolean => BooleanDataType::save_to(data, output),
-            DataTypeEnum::Bytea => Bytea::save_to(data, output),
-            DataTypeEnum::Decimal => DecimalDataType::save_to(data, output),
-            DataTypeEnum::Double => DoubleDataType::save_to(data, output),
-            DataTypeEnum::EnumType(enum_representation) => {
-                EnumDataType::save_to(&enum_representation.options, data, output)
-            }
-            DataTypeEnum::Inet => InetDataType::save_to(data, output),
-            DataTypeEnum::Int => IntDataType::save_to(data, output),
-            DataTypeEnum::Json => JsonDataType::save_to(data, output),
-            DataTypeEnum::Jsonb => JsonbDataType::save_to(data, output),
-            DataTypeEnum::Money => MoneyDataType::save_to(data, output),
-            DataTypeEnum::Smallint => SmallIntDataType::save_to(data, output),
-            DataTypeEnum::Text => TextDataType::save_to(data, output),
-            DataTypeEnum::Time => TimeDataType::save_to(data, output),
-            DataTypeEnum::Timestamp => TimeStampDataType::save_to(data, output),
-            DataTypeEnum::Unsignedinteger => UIntDataType::save_to(data, output),
-            DataTypeEnum::Uuid => UuidDataType::save_to(data, output),
-            DataTypeEnum::Xml => XmlDataType::save_to(data, output),
-            DataTypeEnum::Yaml => YamlDataType::save_to(data, output),
-        }
+    pub fn save_to(&self, out: &[u8], save_man: &mut SaveManager) {
+        save_man.extend(out);
     }
 
     pub fn load_from(&self, input: &[u8], data: &mut Vec<u8>) -> Result<(), String> {

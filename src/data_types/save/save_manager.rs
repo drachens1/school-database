@@ -11,4 +11,8 @@ impl SaveManager {
             current_location: 0
         }
     }
+
+    pub fn extend(&mut self, data: &[u8]) {
+        self.data.extend_from_slice(data);
+    }
 }

@@ -17,4 +17,8 @@ impl Database {
     pub fn get_table(&mut self, table_name: &str) -> Option<&Table> {
         self.table_names.get(table_name)
     } 
+
+    pub fn tables(&self) -> Vec<&Table> {
+        self.table_names.values().collect()
+    }
 }

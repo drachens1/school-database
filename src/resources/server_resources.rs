@@ -1,5 +1,5 @@
 use std::sync::Arc;
-
+use sysinfo::System;
 use crate::{logging::logger::Logger, session::session_manager::SessionManager};
 
 
@@ -9,11 +9,13 @@ pub struct ServerResources {
     commands: UsageHistory<u32>,
     ram: UsageHistory<f32>,
     disk: UsageHistory<f32>,
+
+    sys: System,
 }
 
 impl ServerResources {
     pub fn update(&mut self, session_manager: &SessionManager) {
-        self.ram.add(0.0);
+        self.ram.add(self.sys.used_memory() as f32 / self.sys.total_memory() as f32);
         self.disk.add(0.0);
     }
 

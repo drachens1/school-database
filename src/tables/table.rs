@@ -85,6 +85,12 @@ impl Table {
         }
     }
 
+    pub fn get_variable_data(&self, tier: u32, offset: u32) -> &[u8] {
+        let tier = &self.tiers[tier as usize];
+        let usize_offset = offset as usize;
+        &tier.data[tier.data_size*usize_offset..tier.data_size*usize_offset+1]
+    }
+
     pub fn insert_rows(&mut self, insert_expr: &InsertExpr<'_>) {
         let len = insert_expr.columns.len();
         let rows = insert_expr.values.len() / insert_expr.width;

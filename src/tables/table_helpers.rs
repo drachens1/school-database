@@ -11,6 +11,10 @@ impl TablePointer {
         )
     }
 
+    pub fn from_u8(d: &[u8]) -> (u32, u32) {
+        todo!()   
+    }
+
     pub fn to_u8(&self) -> [u8; 4] {
         self.0.to_le_bytes()
     }

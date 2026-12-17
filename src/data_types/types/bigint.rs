@@ -1,3 +1,5 @@
+use crate::data_types::save::save_manager::SaveManager;
+
 
 #[derive(Clone)]
 pub struct BigIntDataType;
@@ -18,8 +20,8 @@ impl BigIntDataType {
         8
     }
     
-    pub fn save_to(data: &[u8], output: &mut Vec<u8>) -> Result<(), String> {
-        
+    pub fn save_to(data: &[u8], save_man: &mut SaveManager) -> Result<(), String> {
+        save_man.extend(data);
         Ok(())
     }
     
