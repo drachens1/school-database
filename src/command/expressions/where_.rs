@@ -16,6 +16,7 @@ pub enum Query<'command> {
     Not(Box<Query<'command>>),
     Xor(Box<Query<'command>>, Box<Query<'command>>),
     Is(Box<Query<'command>>),
+    None,
 }
 
 #[derive(Debug, PartialEq, Clone)]
@@ -29,29 +30,30 @@ pub enum LogicalOperators {
 }
 
 pub fn create_where_expr<'command>(token_reader: &mut DatabaseTokenReader) -> Option<WhereExpr<'command>> {
-    if let [ DatabaseToken::Between, DatabaseToken::DataType(a), DatabaseToken::And, DatabaseToken::DataType(a) ] = token_reader.remaining_num_advance(4) {
-
+    let mut current_query = Query::None;
+    if let [ DatabaseToken::Like ] = token_reader.remaining_num(1) {
+        //current_query = Query::Like(())
     }
-    else if let [ DatabaseToken::Str(regex) ] = token_reader.remaining_num(1) {
+    else if let [ DatabaseToken::In ] = token_reader.remaining_num(1) {
+        if let [ DatabaseToken::Bracket ] = token_reader.remaining_num(1) {
+            //current_query = Query::In(())
 
+        }
     }
-    else if let [ DatabaseToken::In, DatabaseToken::Bracket, DatabaseToken::DataType(left), DatabaseToken::DataType(right), DatabaseToken::Bracket ] = token_reader.remaining_num(5) {
-
+    else if let [ DatabaseToken::Between ] = token_reader.remaining_num(1) {
+        //current_query = Query::Between((), ())
     }
     else if let [ DatabaseToken::And ] = token_reader.remaining_num(1) {
-
+        //current_query = Query::And((), ())
     }
     else if let [ DatabaseToken::Or ] = token_reader.remaining_num(1) {
-
+        //current_query = Query::Xor((), ())
     }
     else if let [ DatabaseToken::Not ] = token_reader.remaining_num(1) {
-
+        //current_query = Query::Not(())
     }
     else if let [ DatabaseToken::Xor ] = token_reader.remaining_num(1) {
-
-    }
-    else if let [ DatabaseToken::Blank, DatabaseToken::Logical(log), DatabaseToken::Blank ]= token_reader.remaining_num(3) {
-
+        //current_query = Query::Xor((), ())
     }
 
     None

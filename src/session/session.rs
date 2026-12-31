@@ -17,6 +17,31 @@ pub struct Session {
     pub active_database: Option<String>,
     pub logger: Logger,
 }
+
+impl Session {
+    pub fn account(&self) -> &Option<AccountSession> {
+        &self.account
+    }
+    
+    pub fn active_database(&self) -> &Option<String> {
+        &self.active_database
+    }
+    
+    pub fn logger(&self) -> &Logger {
+        &self.logger
+    }pub fn set_account(&mut self, account: Option<AccountSession>) {
+        self.account = account;
+    }
+    
+    pub fn set_active_database(&mut self, active_database: Option<String>) {
+        self.active_database = active_database;
+    }
+    
+    pub fn set_logger(&mut self, logger: Logger) {
+        self.logger = logger;
+    }
+}
+
 impl Session {
     pub fn new(logger: Logger) -> Self {
         Self {
@@ -46,6 +71,7 @@ impl Session {
                         continue;
                     }
                     let command_tokens = command_tokens_opt.unwrap();
+                    println!("{:?}", command_tokens);
                     let mut rw = ResponseWriter::new();
                     let mut database_manager = local_database_manager.write().await;
                     let mut account_manager = local_account_manager.write().await;
